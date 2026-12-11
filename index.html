@@ -320,6 +320,17 @@
     .f { display: grid; gap: 4px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--mute); min-width: 0; }
     .f input, .f select, .f textarea, .in { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; border: 0; border-radius: 10px; background: var(--well); color: var(--ink); font-weight: 400; }
     .f textarea { min-height: 70px; resize: vertical; }
+    details.more { margin-top: 14px; border-top: 1px solid var(--sep); padding-top: 4px; }
+    details.more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--p1); }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::before { content: '›'; display: inline-block; width: 12px; font-size: 18px; transition: transform .15s; }
+    details.more[open] > summary::before { transform: rotate(90deg); }
+    .ingr { display: grid; grid-template-columns: minmax(0, 1fr) 76px 64px 36px; gap: 6px; align-items: center; margin-top: 6px; }
+    .ingr input { width: 100%; min-height: 40px; padding: 8px 10px; font-size: 16px; border: 0; border-radius: 10px; background: var(--well); color: var(--ink); }
+    .ingr .icon-btn { width: 36px; height: 36px; }
+    .row .ebtn { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--well); color: var(--mute); }
+    .row .ebtn svg { width: 15px; height: 15px; }
+    .card-h .link { margin-left: auto; }
     .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 14px; color: var(--ink); }
     .tog input[type="checkbox"], input.switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 16px;
@@ -444,6 +455,7 @@
       .icon-btn { width: 44px; height: 44px; }
       .btn, .btn.small, .seg button, .seg.small button { min-height: 44px; }
       .ibtn { width: 44px; height: 44px; } .fchips button { min-height: 44px; }
+      .row .ebtn, .ingr .icon-btn { width: 44px; height: 44px; } .ingr { grid-template-columns: minmax(0, 1fr) 64px 58px 44px; } details.more > summary { min-height: 44px; }
       .wdays button { width: 36px; height: 36px; }
       .wdays.big button { height: 44px; }
       .daypick button { min-height: 48px; }
@@ -545,6 +557,7 @@
     { id: 'daily', label: 'Täglich' }, { id: 'every_n_days', label: 'Alle n Tage' },
     { id: 'times_per_week', label: 'n-mal pro Woche' }, { id: 'as_needed', label: 'Bei Bedarf' },
   ];
+  const RULE_TYPES = [['min_gap', 'Abstand halten'], ['before_food', 'Vor dem Essen'], ['requires_food', 'Nur mit Essen'], ['separate_days', 'An verschiedenen Tagen'], ['synergy', 'Zusammen nehmen']];
   const LAB_FILTERS = [['all', 'Alle'], ['bad', 'Auffällig + grenzwertig'], ['danger', 'Auffällig'], ['warn', 'Grenzwertig'], ['ok', 'Im Bereich'], ['none', 'Ohne Bewertung']];
   const LAB_STATUS = {
     ok: ['im Bereich', 'ok'], low: ['zu niedrig', 'danger'], high: ['zu hoch', 'danger'], borderline: ['grenzwertig', 'warn'],
@@ -862,26 +875,31 @@
       </section>
       <aside class="stack">
         <div class="col-title"><h2>Wichtig</h2></div>
-        <div class="card" x-show="(settings.info.findings || []).length">
-          <div class="card-h"><h3>Kernbefunde</h3></div>
-          <template x-for="f in settings.info.findings || []" :key="f.priority + f.topic">
-            <div class="finding"><span class="n" x-text="f.priority"></span><div><b style="color:var(--ink)" x-text="f.topic"></b><div class="hint" x-text="f.text"></div></div></div>
+        <div class="card">
+          <div class="card-h"><h3>Kernbefunde</h3><button class="link" type="button" @click="openInfo('finding')">+ Befund</button></div>
+          <p class="hint" x-show="!(settings.info.findings || []).length">Keine Befunde eingetragen.</p>
+          <template x-for="(f, i) in settings.info.findings || []" :key="i">
+            <div class="finding"><span class="n" x-text="f.priority"></span><div style="flex:1;min-width:0"><b style="color:var(--ink)" x-text="f.topic"></b><div class="hint" x-text="f.text"></div></div>
+              <span class="row" style="border:0;min-height:0;padding:0"><button class="ebtn" type="button" @click="openInfo('finding', i)" :aria-label="'Befund bearbeiten: ' + f.topic" x-html="IC.edit"></button></span></div>
           </template>
         </div>
         <div class="card">
-          <div class="card-h"><h3><span x-html="IC.cal"></span>Kontrolltermine</h3></div>
+          <div class="card-h"><h3><span x-html="IC.cal"></span>Kontrolltermine</h3><button class="link" type="button" @click="openInfo('followup')">+ Termin</button></div>
           <p class="hint" x-show="!followups().length">Keine Termine geplant.</p>
           <template x-for="f in followups()" :key="f.i">
             <div class="row" :class="f.done && 'done'">
               <div class="nm"><b x-text="f.title"></b><span x-text="f.when"></span></div>
+              <button class="ebtn" type="button" @click="openInfo('followup', f.i)" :aria-label="'Termin bearbeiten: ' + f.title" x-html="IC.edit"></button>
               <button class="chk" type="button" @click="followupDone(f.i, !f.done)" :aria-label="f.title + (f.done ? ' wieder öffnen' : ' als erledigt markieren')"><i x-html="IC.check"></i></button>
             </div>
           </template>
         </div>
-        <div class="card" x-show="(settings.info.not_supplemented || []).length">
-          <h3 style="margin-bottom:4px">Bewusst nicht ergänzt</h3>
-          <template x-for="n in settings.info.not_supplemented || []" :key="n.substance">
-            <div class="finding"><div><b style="color:var(--ink)" x-text="n.substance"></b><div class="hint" x-text="n.reason + (n.action ? ' → ' + n.action : '')"></div></div></div>
+        <div class="card">
+          <div class="card-h"><h3>Bewusst nicht ergänzt</h3><button class="link" type="button" @click="openInfo('ns')">+ Eintrag</button></div>
+          <p class="hint" x-show="!(settings.info.not_supplemented || []).length">Keine Einträge.</p>
+          <template x-for="(n, i) in settings.info.not_supplemented || []" :key="i">
+            <div class="finding"><div style="flex:1;min-width:0"><b style="color:var(--ink)" x-text="n.substance"></b><div class="hint" x-text="(n.reason || '') + (n.action ? ' → ' + n.action : '')"></div></div>
+              <span class="row" style="border:0;min-height:0;padding:0"><button class="ebtn" type="button" @click="openInfo('ns', i)" :aria-label="'Bearbeiten: ' + n.substance" x-html="IC.edit"></button></span></div>
           </template>
         </div>
         <p class="hint" style="margin:0 4px" x-show="settings.info.disclaimer" x-text="settings.info.disclaimer"></p>
@@ -954,6 +972,14 @@
           <p class="hint" style="margin-bottom:4px">Änderungen gelten ab ihrem Datum. Ältere Tage bleiben so, wie sie damals geplant waren.</p>
           <template x-for="(c, i) in planChanges()" :key="c.k">
             <div class="row" :class="i === 0 && 'first'"><div class="nm"><b x-text="c.title"></b><span x-text="c.text"></span></div><span class="chip" :class="c.future && 'p1'" x-text="c.future ? 'geplant' : 'aktiv'"></span></div>
+          </template>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3><span x-html="IC.info"></span>Abstände &amp; Regeln</h3><button class="link" type="button" @click="openInfo('rule')">+ Regel</button></div>
+          <p class="hint" x-show="!(settings.rules || []).length">Keine Regeln. Beispiel: Eisen ↔ Kaffee 2 h Abstand.</p>
+          <template x-for="(r, i) in settings.rules || []" :key="i">
+            <div class="row" :class="i === 0 && 'first'"><div class="nm"><b x-text="ruleText(r)"></b><span x-text="r.reason || ''"></span></div>
+              <button class="ebtn" type="button" @click="openInfo('rule', i)" :aria-label="'Regel bearbeiten: ' + ruleText(r)" x-html="IC.edit"></button></div>
           </template>
         </div>
       </section>
@@ -1072,9 +1098,25 @@
                 <label class="f" x-show="ed.schedule === 'every_n_days'">Start (Tag 0)<input type="date" x-model="ed.start_date"></label>
                 <label class="f">Bis (optional)<input type="date" x-model="ed.until"></label>
               </div>
-              <label class="f">Gilt ab<input type="date" x-model="ed.from" :min="todayISO()" required></label>
+              <label class="f"><span x-text="edFresh() ? 'Start ab' : 'Gilt ab'"></span><input type="date" x-model="ed.from" :min="todayISO()" required></label>
+              <p class="hint" x-show="edFresh()" style="margin-top:4px">Noch nie abgehakt: Das Datum verschiebt den Start. Vorher erscheint der Eintrag nicht und es kommen keine Erinnerungen.</p>
               <div class="banner" style="margin-top:10px" x-show="edWeHint()"><span x-html="IC.hist"></span><span x-text="edWeHint()"></span></div>
-              <label class="f">Hinweis zur Einnahme<textarea x-model="ed.hint" maxlength="300" placeholder="z. B. nüchtern, mit Wasser"></textarea></label>
+              <label class="f">Hinweis zur Einnahme<textarea x-model="ed.hint" maxlength="300" placeholder="z. B. mit Wasser"></textarea></label>
+              <details class="more">
+                <summary>Einnahme-Details</summary>
+                <label class="tog">Nüchtern einnehmen<input type="checkbox" x-model="ed.c_empty"></label>
+                <div class="two">
+                  <label class="f">Zum Essen<input type="text" x-model="ed.c_food" maxlength="60" placeholder="z. B. Mahlzeit, fettreich"></label>
+                  <label class="f">Zusammen mit<input type="text" x-model="ed.c_with" maxlength="60" placeholder="z. B. Vitamin C"></label>
+                </div>
+                <label class="f">Grund<input type="text" x-model="ed.c_reason" maxlength="200"></label>
+                <label class="f">Einschränkung<input type="text" x-model="ed.c_constraint" maxlength="200"></label>
+                <label class="f">Dosis-Regel (bei „Höchstens“)<input type="text" x-model="ed.c_dose_rule" maxlength="200"></label>
+                <div class="two">
+                  <label class="f">Ausweichen um<input type="time" x-model="ed.c_alt_time"></label>
+                  <label class="f">Ausweichen wenn<input type="text" x-model="ed.c_alt_cond" maxlength="120"></label>
+                </div>
+              </details>
               <label class="tog">Optional (zählt nicht als offen)<input type="checkbox" x-model="ed.optional"></label>
               <label class="tog">Pausiert<input type="checkbox" x-model="ed.paused"></label>
             </div>
@@ -1087,6 +1129,17 @@
             <label class="f">Nachkauf-Hinweis (Tage)<input type="number" min="0" max="90" x-model.number="ed.reorder_days"></label>
             <label class="f">Shop-Link<input type="url" x-model="ed.url" maxlength="500" placeholder="https://"></label>
           </div>
+          <details class="more">
+            <summary>Produktdetails: Preis, Inhaltsstoffe, Notiz</summary>
+            <label class="f">Preis je Packung (€)<input type="number" inputmode="decimal" step="0.01" min="0" x-model="ed.price_eur"></label>
+            <div class="f">Inhaltsstoffe je Einheit
+              <template x-for="(g, gi) in ed.ingr" :key="gi">
+                <div class="ingr"><input type="text" x-model="g.substance" maxlength="80" placeholder="Stoff" aria-label="Stoff"><input type="number" inputmode="decimal" step="any" x-model="g.amount" placeholder="Menge" aria-label="Menge"><input type="text" x-model="g.unit" maxlength="12" placeholder="mg" aria-label="Einheit"><button class="icon-btn" type="button" @click="ed.ingr.splice(gi, 1)" aria-label="Inhaltsstoff entfernen" x-html="IC.close"></button></div>
+              </template>
+              <button class="link" type="button" style="justify-self:start;margin-top:8px" @click="ed.ingr.push({ substance: '', amount: '', unit: '' })">+ Inhaltsstoff</button>
+            </div>
+            <label class="f">Notiz zum Produkt<textarea x-model="ed.note" maxlength="500"></textarea></label>
+          </details>
           <p class="msg" x-show="edErr" x-text="edErr" style="margin-top:12px"></p>
           <div class="btn-row" x-show="ed.id || ed.product_id">
             <button class="btn red small" type="button" x-show="!edConfirm" @click="edConfirm = true" x-text="ed.id ? 'Aus dem Plan nehmen' : 'Produkt löschen'"></button>
@@ -1099,7 +1152,7 @@
         </div>
       </template>
     </div>
-    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgEdit.close()">Abbrechen</button><button class="btn" type="submit" :disabled="busy > 0" x-text="ed && ed.withPlan && ed.id && ed.from > todayISO() ? 'Ab ' + shortDate(ed.from) + ' übernehmen' : 'Sichern'"></button></div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgEdit.close()">Abbrechen</button><button class="btn" type="submit" :disabled="busy > 0" x-text="ed && ed.withPlan && ed.id && ed.from > todayISO() ? (edFresh() ? 'Start ' + shortDate(ed.from) : 'Ab ' + shortDate(ed.from) + ' übernehmen') : 'Sichern'"></button></div>
   </form>
 </dialog>
 
@@ -1127,7 +1180,8 @@
       <template x-if="lb"><div>
         <template x-if="lb.test">
           <div>
-            <p class="hint" style="margin-top:8px" x-text="refText(lb.test) + (lb.test.note ? ' · ' + lb.test.note : '')"></p>
+            <div style="display:flex;gap:10px;align-items:flex-start;margin-top:8px"><p class="hint" style="flex:1" x-text="refText(lb.test) + (lb.test.note ? ' · ' + lb.test.note : '')"></p>
+              <button class="link" type="button" @click="openInfo('test', lb.test.id)">Test bearbeiten</button></div>
             <div x-html="chartable(lb.test) ? sparkline(lb.test, true) : ''" class="lab" style="padding:0"></div>
             <template x-for="v in valuesOf(lb.test).slice().reverse()" :key="v.id">
               <div class="row"><div class="nm"><b x-text="(v.value_num != null ? fmtNum(v.value_num) : v.value_text) + ' ' + (lb.test.unit || '')"></b><span x-text="longDate(v.measured_on) + (v.note ? ' · ' + v.note : '')"></span></div>
@@ -1153,6 +1207,72 @@
       </div></template>
     </div>
     <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgLab.close()">Schließen</button><button class="btn" type="submit" :disabled="busy > 0">Wert sichern</button></div>
+  </form>
+</dialog>
+
+<!-- ===================== Dialog: Regel, Termin, Befund, Labortest ===================== -->
+<dialog x-ref="dlgInfo" aria-labelledby="inTitle">
+  <form class="dlg" @submit.prevent="saveInfo()" x-show="inf">
+    <div class="dlg-h"><h3 id="inTitle" x-text="inf ? infTitle() : ''"></h3>
+      <button class="icon-btn" type="button" @click="$refs.dlgInfo.close()" aria-label="Schließen" x-html="IC.close"></button></div>
+    <div class="dlg-b">
+      <template x-if="inf && inf.kind === 'rule'"><div>
+        <label class="f">Art<select x-model="inf.type"><template x-for="o in RULE_TYPES" :key="o[0]"><option :value="o[0]" x-text="o[1]" :selected="o[0] === inf.type"></option></template></select></label>
+        <label class="f">Supplement<select x-model="inf.a" required><option value="">Bitte wählen …</option><template x-for="pr in products" :key="pr.id"><option :value="pr.id" x-text="pr.name" :selected="pr.id === inf.a"></option></template></select></label>
+        <div class="f" x-show="['min_gap', 'separate_days', 'synergy'].includes(inf.type)"><span x-text="inf.type === 'synergy' ? 'Zusammen mit' : inf.type === 'separate_days' ? 'Nicht am selben Tag wie' : 'Abstand zu'"></span>
+          <div class="fchips"><template x-for="pr in products.filter(x => x.id !== inf.a)" :key="pr.id"><button type="button" :aria-pressed="inf.b.includes(pr.id)" @click="toggleIn(inf.b, pr.id)" x-text="short(pr.name)"></button></template></div>
+        </div>
+        <label class="f" x-show="['min_gap', 'separate_days', 'synergy'].includes(inf.type)">Sonstiges (mit Komma)<input type="text" x-model="inf.bText" maxlength="200" placeholder="z. B. Kaffee, Tee, Milch"></label>
+        <label class="f" x-show="inf.type === 'min_gap'">Abstand in Stunden<input type="number" inputmode="decimal" step="0.5" min="0" max="48" x-model="inf.hours"></label>
+        <label class="f" x-show="inf.type === 'before_food'">Minuten vor dem Essen<input type="number" min="0" max="240" x-model="inf.minutes"></label>
+        <label class="f">Grund<input type="text" x-model="inf.reason" maxlength="200"></label>
+      </div></template>
+      <template x-if="inf && inf.kind === 'followup'"><div>
+        <label class="f">Art<select x-model="inf.type"><option value="lab" :selected="inf.type === 'lab'">Laborkontrolle</option><option value="doctor" :selected="inf.type === 'doctor'">Arzttermin</option><option value="other" :selected="inf.type === 'other'">Sonstiges</option></select></label>
+        <label class="f" x-show="inf.type === 'lab'">Werte (mit Komma)<input type="text" x-model="inf.tests" maxlength="300" placeholder="z. B. Ferritin, Hb"></label>
+        <label class="f">Text<input type="text" x-model="inf.text" maxlength="200"></label>
+        <label class="f">Zeitpunkt<select x-model="inf.when"><option value="weeks" :selected="inf.when === 'weeks'">Wochen nach dem Start</option><option value="date" :selected="inf.when === 'date'">Datum (ungefähr)</option><option value="open" :selected="inf.when === 'open'">Noch offen</option></select></label>
+        <div class="two" x-show="inf.when === 'weeks'">
+          <label class="f">Ab Woche<input type="number" min="0" max="104" x-model="inf.w1"></label>
+          <label class="f">Bis Woche<input type="number" min="0" max="104" x-model="inf.w2"></label>
+        </div>
+        <label class="f" x-show="inf.when === 'date'">Datum<input type="date" x-model="inf.date"></label>
+        <label class="tog" x-show="inf.i != null">Erledigt<input type="checkbox" x-model="inf.done"></label>
+      </div></template>
+      <template x-if="inf && inf.kind === 'finding'"><div>
+        <div class="two"><label class="f">Priorität<input type="number" min="1" max="99" x-model="inf.priority"></label><div></div></div>
+        <label class="f">Thema<input type="text" x-model="inf.topic" maxlength="120" required></label>
+        <label class="f">Text<textarea x-model="inf.text" maxlength="600"></textarea></label>
+      </div></template>
+      <template x-if="inf && inf.kind === 'ns'"><div>
+        <label class="f">Stoff<input type="text" x-model="inf.substance" maxlength="120" required></label>
+        <label class="f">Grund<textarea x-model="inf.reason" maxlength="400"></textarea></label>
+        <label class="f">Stattdessen<input type="text" x-model="inf.action" maxlength="200"></label>
+      </div></template>
+      <template x-if="inf && inf.kind === 'test'"><div>
+        <label class="f">Name<input type="text" x-model="inf.name" maxlength="120" required></label>
+        <div class="two">
+          <label class="f">Einheit<input type="text" x-model="inf.unit" maxlength="20"></label>
+          <label class="f">Bereich<select x-model="inf.category"><template x-for="g in LAB_GROUPS" :key="g"><option :value="g" x-text="g" :selected="g === inf.category"></option></template></select></label>
+        </div>
+        <div class="two">
+          <label class="f">Referenz von<input type="number" inputmode="decimal" step="any" x-model="inf.ref_low"></label>
+          <label class="f">Referenz bis<input type="number" inputmode="decimal" step="any" x-model="inf.ref_high"></label>
+        </div>
+        <label class="f">Referenz als Text (optional)<input type="text" x-model="inf.ref_text" maxlength="80" placeholder="z. B. negativ"></label>
+        <label class="f">Notiz<textarea x-model="inf.note" maxlength="500"></textarea></label>
+      </div></template>
+      <p class="msg" x-show="infErr" x-text="infErr" style="margin-top:12px"></p>
+      <div class="btn-row" x-show="inf && inf.i != null && inf.kind !== 'test'">
+        <button class="btn red small" type="button" x-show="!infConfirm" @click="infConfirm = true">Löschen</button>
+        <template x-if="infConfirm"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="hint">Wirklich löschen?</span>
+          <button class="btn red small" type="button" @click="deleteInfo()">Löschen</button>
+          <button class="btn ghost small" type="button" @click="infConfirm = false">Abbrechen</button>
+        </div></template>
+      </div>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgInfo.close()">Abbrechen</button><button class="btn" type="submit" :disabled="busy > 0">Sichern</button></div>
   </form>
 </dialog>
 
@@ -1215,7 +1335,7 @@
       view: 'loading',            // loading | auth | noaccess | app
       dark: document.documentElement.classList.contains('dark'),
       user: null,
-      IC, SCHEDULES, LAB_STATUS, LAB_FILTERS, WD, LAB_GROUPS, OVER: ['today', 'stock', 'hist'], daysText,
+      IC, SCHEDULES, LAB_STATUS, LAB_FILTERS, RULE_TYPES, WD, LAB_GROUPS, OVER: ['today', 'stock', 'hist'], daysText,
       fromISO, addDays, fmt, isoDow,
       menuOpen: false,
       me: { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null },
@@ -1228,7 +1348,7 @@
       wide: matchMedia('(min-width: 768px)').matches,
       day: toISO(new Date()),
       histN: 14,
-      labSt: 'all', labGrp: '', labQ: '', labFOpen: false, labSOpen: false,
+      inf: null, infErr: '', infConfirm: false, labSt: 'all', labGrp: '', labQ: '', labFOpen: false, labSOpen: false,
       pday: isoDow(toISO(new Date())),   // gewählter Wochentag im Plan (Handy)
       now: Date.now(),            // für Abstands-Hinweise, läuft jede Minute weiter
       loading: false,
@@ -1931,14 +2051,127 @@
           start_date: p?.start_date || '', until: p?.until || '', optional: !!p?.optional, paused: !!p?.paused, hint: p?.conditions?.note || '',
           days: p?.days ? [...p.days] : [1, 2, 3, 4, 5, 6, 7], we: false,
           slot_we: (this.settings.slots || []).find(x => x.id === 'breakfast') ? 'breakfast' : (p?.slot || this.allSlots()[0]?.id || 'wake'),
-          from: p?.valid_from && p.valid_from > this.todayISO() ? p.valid_from : this.todayISO() };
+          from: p?.valid_from && p.valid_from > this.todayISO() ? p.valid_from : this.todayISO(), ...this.prodFields(pr), ...this.condFields(p?.conditions) };
         this.$refs.dlgEdit.showModal();
       },
       openEditProduct(pr) {
         const p = this.plan.find(x => x.product_id === pr.id);
         if (p) return this.openEdit(p);
         this.openEdit(null); Object.assign(this.ed, { product_id: pr.id, withPlan: false, name: pr.name, brand: pr.brand || '', unit: pr.unit, url: pr.url || '',
-          stock: pr.stock ?? '', pack_size: pr.pack_size ?? '', reorder_days: pr.reorder_days });
+          stock: pr.stock ?? '', pack_size: pr.pack_size ?? '', reorder_days: pr.reorder_days, ...this.prodFields(pr) });
+      },
+      // ---------- Regeln, Termine, Befunde, Labortests bearbeiten (Dialog dlgInfo)
+      toggleIn(arr, v) { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); },
+      ruleText(r) {
+        const nm = x => { const pr = this.prodByExt(x); return pr ? this.short(pr.name) : x; };
+        const A = nm(r.a), B = [].concat(r.b || []).map(nm).join(', ');
+        return { min_gap: `${A} ↔ ${B}: ${this.fmtNum(r.hours || 0)} h Abstand`, before_food: `${A}: ${r.minutes || 0} min vor dem Essen`, requires_food: `${A}: nur mit Essen`,
+          separate_days: `${A} und ${B}: an verschiedenen Tagen`, synergy: `${A} + ${B}: zusammen nehmen` }[r.type] || `${A}: ${r.type}`;
+      },
+      infTitle() {
+        const k = this.inf.kind, neu = this.inf.i == null;
+        return { rule: neu ? 'Neue Regel' : 'Regel bearbeiten', followup: neu ? 'Neuer Kontrolltermin' : 'Kontrolltermin bearbeiten', finding: neu ? 'Neuer Befund' : 'Befund bearbeiten',
+          ns: neu ? 'Bewusst nicht ergänzt' : 'Eintrag bearbeiten', test: 'Labortest bearbeiten' }[k];
+      },
+      openInfo(kind, i = null) {
+        this.infErr = ''; this.infConfirm = false;
+        const S = this.settings, I = S.info || {};
+        if (kind === 'rule') {
+          const r = i == null ? { type: 'min_gap', hours: 2 } : S.rules[i], bs = [].concat(r.b || []);
+          this.inf = { kind, i, type: r.type, a: this.prodByExt(r.a)?.id || '', b: bs.map(x => this.prodByExt(x)?.id).filter(Boolean),
+            bText: bs.filter(x => !this.prodByExt(x)).join(', '), hours: r.hours ?? '', minutes: r.minutes ?? '', reason: r.reason || '' };
+        } else if (kind === 'followup') {
+          const f = i == null ? { type: 'lab' } : S.followups[i], o = [].concat(f.offset_weeks_from_start || []);
+          this.inf = { kind, i, type: f.type || 'other', tests: (f.tests || []).join(', '), text: f.text || '', w1: o[0] ?? '', w2: o[1] ?? o[0] ?? '',
+            when: o.length ? 'weeks' : f.date_approx ? 'date' : i == null ? 'weeks' : 'open', date: f.date_approx ? (f.date_approx.length === 7 ? f.date_approx + '-01' : f.date_approx) : '', done: !!f.done_on };
+        } else if (kind === 'finding') {
+          const f = i == null ? { priority: (I.findings || []).length + 1 } : I.findings[i];
+          this.inf = { kind, i, priority: f.priority ?? '', topic: f.topic || '', text: f.text || '' };
+        } else if (kind === 'ns') {
+          const n = i == null ? {} : I.not_supplemented[i];
+          this.inf = { kind, i, substance: n.substance || '', reason: n.reason || '', action: n.action || '' };
+        } else if (kind === 'test') {
+          const t = this.labTests.find(x => x.id === i);
+          this.inf = { kind, i, name: t.name, unit: t.unit || '', category: labGroupOf(t), ref_low: t.ref_low ?? '', ref_high: t.ref_high ?? '', ref_text: t.ref_text || '', note: t.note || '' };
+        }
+        this.$refs.dlgInfo.showModal();
+      },
+      // Produkte ohne Import-Schlüssel bekommen einen, damit Regeln auf sie zeigen können
+      async extOf(pid) {
+        const pr = this.products.find(p => p.id === pid); if (!pr) return null; if (pr.ext_id) return pr.ext_id;
+        const ext = 'app-' + pr.id.slice(0, 8);
+        const { data } = await this.q(this.sb.from('microtrack_products').update({ ext_id: ext }).eq('id', pid).select().single());
+        this.products = this.products.map(x => x.id === pid ? data : x); return ext;
+      },
+      async saveInfo() {
+        const f = this.inf, nz = v => v === '' || v == null ? null : +v; this.infErr = '';
+        const S = this.settings, I = { ...(S.info || {}) };
+        const put = (arr, row) => { const a = [...(arr || [])]; if (f.i == null) a.push(row); else a[f.i] = row; return a; };
+        try {
+          if (f.kind === 'rule') {
+            if (!f.a) { this.infErr = 'Bitte ein Supplement wählen.'; return; }
+            const old = f.i == null ? {} : S.rules[f.i], row = { ...old, id: old.id || 'r' + Date.now().toString(36), type: f.type, a: await this.extOf(f.a) };
+            delete row.b; delete row.hours; delete row.minutes; delete row.reason;
+            if (['min_gap', 'separate_days', 'synergy'].includes(f.type)) {
+              const b = []; for (const id of f.b) b.push(await this.extOf(id));
+              b.push(...f.bText.split(',').map(x => x.trim()).filter(Boolean));
+              if (!b.length) { this.infErr = 'Bitte mindestens einen Partner wählen oder eintragen.'; return; }
+              row.b = b;
+            }
+            if (f.type === 'min_gap') row.hours = nz(f.hours) ?? 0;
+            if (f.type === 'before_food') row.minutes = nz(f.minutes) ?? 0;
+            if (f.reason.trim()) row.reason = f.reason.trim();
+            await this.saveSettings({ rules: put(S.rules, row) });
+          } else if (f.kind === 'followup') {
+            const old = f.i == null ? {} : S.followups[f.i], row = { ...old, id: old.id || 'f' + Date.now().toString(36), type: f.type };
+            for (const k of ['tests', 'text', 'offset_weeks_from_start', 'date_approx']) delete row[k];
+            if (f.type === 'lab') row.tests = f.tests.split(',').map(x => x.trim()).filter(Boolean);
+            if (f.text.trim()) row.text = f.text.trim();
+            if (f.type === 'lab' ? !row.tests.length && !row.text : !row.text) { this.infErr = f.type === 'lab' ? 'Bitte Werte oder Text eintragen.' : 'Bitte einen Text eintragen.'; return; }
+            if (f.when === 'weeks') { const a = nz(f.w1), b = nz(f.w2) ?? a; if (a == null) { this.infErr = 'Bitte die Woche eintragen.'; return; } row.offset_weeks_from_start = [a, Math.max(a, b)]; }
+            if (f.when === 'date') { if (!f.date) { this.infErr = 'Bitte ein Datum wählen.'; return; } row.date_approx = f.date; }
+            if (f.done && !row.done_on) row.done_on = this.todayISO(); if (!f.done) delete row.done_on;
+            await this.saveSettings({ followups: put(S.followups, row) });
+          } else if (f.kind === 'finding') {
+            await this.saveSettings({ info: { ...I, findings: put(I.findings, { priority: nz(f.priority) ?? 1, topic: f.topic.trim(), text: f.text.trim() }).sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99)) } });
+          } else if (f.kind === 'ns') {
+            const row = { substance: f.substance.trim(), reason: f.reason.trim() }; if (f.action.trim()) row.action = f.action.trim();
+            await this.saveSettings({ info: { ...I, not_supplemented: put(I.not_supplemented, row) } });
+          } else if (f.kind === 'test') {
+            const lo = nz(f.ref_low), hi = nz(f.ref_high);
+            if (lo != null && hi != null && lo > hi) { this.infErr = 'Referenz „von“ ist größer als „bis“.'; return; }
+            const { data } = await this.q(this.sb.from('microtrack_lab_tests').update({ name: f.name.trim(), unit: f.unit.trim() || null, category: f.category,
+              ref_low: lo, ref_high: hi, ref_text: f.ref_text.trim() || null, note: f.note.trim() || null }).eq('id', f.i).select().single());
+            this.labTests = this.labTests.map(x => x.id === f.i ? data : x);
+            if (this.lb?.test?.id === f.i) this.lb.test = data;
+          }
+          this.$refs.dlgInfo.close(); this.toast('Gespeichert.');
+        } catch (e) { this.infErr = 'Speichern fehlgeschlagen. Bitte erneut versuchen.'; }
+      },
+      async deleteInfo() {
+        const f = this.inf, S = this.settings, I = { ...(S.info || {}) };
+        const cut = arr => (arr || []).filter((_, j) => j !== f.i);
+        try {
+          if (f.kind === 'rule') await this.saveSettings({ rules: cut(S.rules) });
+          if (f.kind === 'followup') await this.saveSettings({ followups: cut(S.followups) });
+          if (f.kind === 'finding') await this.saveSettings({ info: { ...I, findings: cut(I.findings) } });
+          if (f.kind === 'ns') await this.saveSettings({ info: { ...I, not_supplemented: cut(I.not_supplemented) } });
+          this.$refs.dlgInfo.close(); this.toast('Gelöscht.');
+        } catch (e) { this.infErr = 'Löschen fehlgeschlagen.'; }
+      },
+      prodFields(pr) {
+        return { price_eur: pr?.price_eur ?? '', note: pr?.note || '',
+          ingr: (Array.isArray(pr?.ingredients) ? pr.ingredients : []).map(g => ({ ...g, amount: g.amount ?? '', unit: g.unit || '' })) };
+      },
+      condFields(c) {
+        c = c || {};
+        return { c_empty: !!c.empty_stomach, c_food: c.with_food === true ? 'Mahlzeit' : c.with_food || '', c_with: c.with || '', c_reason: c.reason || '',
+          c_constraint: c.constraint || '', c_dose_rule: c.dose_rule || '', c_alt_time: c.alt_slot?.time || '', c_alt_cond: c.alt_slot?.condition || '' };
+      },
+      // Eintrag ohne Vorgänger und ohne je abgehakte Einnahme: „Gilt ab“ verschiebt einfach den Start
+      edFresh() {
+        const e = this.ed, old = e?.id && this.plan.find(x => x.id === e.id); if (!old || old.prev_id) return false;
+        return !this.intakes.some(i => i.plan_id === old.id) && this.createdOn(old) >= addDays(this.todayISO(), -60);
       },
       toggleDay(arr, d) { const i = arr.indexOf(d); if (i >= 0) { if (arr.length > 1) arr.splice(i, 1); } else { arr.push(d); arr.sort(); } },
       // Wurde am Plan etwas geändert, das die Fälligkeit betrifft? Dann neue Version ab „Gilt ab“.
@@ -1958,14 +2191,19 @@
         const t = this.todayISO();
         if (e.withPlan && (!e.from || e.from < t)) { this.edErr = '„Gilt ab“ darf nicht in der Vergangenheit liegen – der Verlauf bleibt so, wie er war.'; return; }
         const prodRow = { user_id: this.user.id, name: e.name.trim(), brand: e.brand.trim() || null, unit: e.unit.trim(), url: e.url.trim() || null,
-          stock: nz(e.stock), pack_size: nz(e.pack_size), reorder_days: +e.reorder_days || 0 };
+          stock: nz(e.stock), pack_size: nz(e.pack_size), reorder_days: +e.reorder_days || 0,
+          price_eur: nz(e.price_eur), note: e.note.trim() || null,
+          ingredients: e.ingr.filter(g => (g.substance || '').trim()).map(g => { const o = { ...g, substance: g.substance.trim(), amount: nz(g.amount), unit: (g.unit || '').trim() }; if (o.amount == null) delete o.amount; if (!o.unit) delete o.unit; return o; }) };
         try {
           let pid = e.product_id;
           if (pid) { const { data } = await this.q(this.sb.from('microtrack_products').update(prodRow).eq('id', pid).select().single()); this.products = this.products.map(x => x.id === pid ? data : x); }
           else { const { data } = await this.q(this.sb.from('microtrack_products').insert({ ...prodRow, sort: this.products.length }).select().single()); this.products.push(data); pid = data.id; e.product_id = pid; }
           if (e.withPlan) {
             const old = this.plan.find(x => x.id === e.id);
-            const cond = { ...(old?.conditions || {}) }; if (e.hint.trim()) cond.note = e.hint.trim(); else delete cond.note;
+            const cond = { ...(old?.conditions || {}) }, setc = (k, v) => { if (v) cond[k] = v; else delete cond[k]; };
+            setc('note', e.hint.trim()); setc('empty_stomach', e.c_empty); setc('with_food', e.c_food.trim()); setc('with', e.c_with.trim());
+            setc('reason', e.c_reason.trim()); setc('constraint', e.c_constraint.trim()); setc('dose_rule', e.c_dose_rule.trim());
+            setc('alt_slot', e.c_alt_time ? { ...(cond.alt_slot || {}), time: e.c_alt_time, condition: e.c_alt_cond.trim() || undefined } : null);
             let days = e.days.length === 7 ? null : [...e.days].sort();
             let weRow = null;
             if (e.we) {   // Wochenende anders: Sa/So als eigener Eintrag im anderen Zeitfenster
@@ -1977,7 +2215,12 @@
               dose: nz(e.dose), dose_max: nz(e.dose_max), schedule_n: ['every_n_days', 'times_per_week'].includes(e.schedule) ? +e.schedule_n || 1 : null,
               start_date: e.start_date || null, until: e.until || null, optional: e.optional, paused: e.paused, conditions: cond, days };
             if (e.we) weRow = { ...planRow, slot: e.slot_we, days: [6, 7] };
-            if (e.id && !this.planChanged(old, planRow) && !weRow) {
+            if (e.id && this.edFresh()) {
+              // Noch nie genommen: Eintrag direkt ändern, „Start ab“ wird zum Beginn
+              const vf = e.from > t ? e.from : null;
+              const { data } = await this.q(this.sb.from('microtrack_plan').update({ ...planRow, valid_from: vf }).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x);
+              if (weRow) { const { data: w } = await this.q(this.sb.from('microtrack_plan').insert({ ...weRow, valid_from: vf, sort: old.sort }).select().single()); this.plan.push(w); }
+            } else if (e.id && !this.planChanged(old, planRow) && !weRow) {
               // nur Hinweis o. Ä.: direkt ändern
               const { data } = await this.q(this.sb.from('microtrack_plan').update(planRow).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x);
             } else if (e.id && e.from <= this.createdOn(old)) {

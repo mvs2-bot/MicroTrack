@@ -11,7 +11,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - **Repo ist öffentlich: keine persönlichen Daten** (Plan, Laborwerte, Befunde) in Code, Tests oder Doku. Sie kommen nur per In-App-Import in die DB.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v4`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v5`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -29,7 +29,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | Konstanten `SUPABASE_URL`, `APP_ID='microtrack'`, `IC` (Linien-Symbole), `LAB_GROUPS`/`LAB_CODES` (Laborbereich je Code), `daysText`, `isoDow`, `DEFAULT_SLOTS`, `SCHEDULES`, `LAB_STATUS` | `const APP_ID` |
 | Views `loading` / `auth` / `noaccess` / App | `view ===` |
 | Tabs: `today`, `stock`, `hist` (ab 768 px zusammen als „Übersicht“ in Spalten), `labs`, `plan`, `profile` (nur Handy) | `tab ===`, `show(` |
-| Dialoge (`<dialog>`): Bearbeiten `dlgEdit`, Nachgefüllt `dlgRefill`, Laborwert `dlgLab`, Import `dlgImport` | `Dialog:` |
+| Dialoge (`<dialog>`): Bearbeiten `dlgEdit` (mit Produktdetails + Einnahme-Details), Nachgefüllt `dlgRefill`, Laborwert `dlgLab`, Regel/Termin/Befund/Labortest `dlgInfo` (`openInfo(kind, i)`, `saveInfo`, `deleteInfo`), Import `dlgImport` | `Dialog:` |
 | Start, Login, Zugang (`microtrack_is_member`), Kontomenü `menuHtml` | `async init`, `checkAccess`, `menuHtml` |
 | Laden/Speichern: `q()` (Timeout, Sync-Punkt, Meldung), `loadAll`, `saveSettings` | `async q(`, `loadAll` |
 | Zeitfenster je Tag `slotAt`/`slotView`/`allSlots(d)` (Grundwerte + `changes` mit `from`), `offSlots` | `slotAt(` |
@@ -40,7 +40,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | Vorrat `perDay`, `stockRows`, `lowStock`, Einkaufsliste, Nachgefüllt | `stockRows()` |
 | Verlauf je Eintrag über alle Versionen `histRows`/`chainRoot`, `cell(r, d)`, `adherence`, `streak`, `mostMissed`; Termine `followups` | `histRows(`, `followups() {` |
 | Labor `labGroups` (Bereiche), Filter-Symbol `labSt`/`labGrp` (`LAB_FILTERS`), Lupe `labQ`, `labBar` (Bereichsbalken: Min 25 %, Max 75 %, eine Grenze 50 %), `labTrend`, `labCounts`, `sparkline` (im Dialog), `saveLab` | `labGroups(` |
-| Bearbeiten `openEdit`/`saveEdit` (Versionen: `planChanged`, „Gilt ab“ `ed.from`, Wochenende anders `ed.we`), `deleteEdit` (beendet statt löschen), Zeitfenster `saveSlots` (Änderung ab heute), Import `runImport`, Sicherung `exportJson` | `saveEdit()` |
+| Bearbeiten `openEdit`/`saveEdit` (Versionen: `planChanged`, „Gilt ab“ `ed.from`, nie genommen `edFresh` → „Start ab“ verschiebt den Beginn, Wochenende anders `ed.we`), `deleteEdit` (beendet statt löschen), Zeitfenster `saveSlots` (Änderung ab heute), Import `runImport`, Sicherung `exportJson` | `saveEdit()` |
 | Push-Erinnerungen: Karte im Plan-Tab, `pushInit`, `pushToggle` (Abo + `microtrack_save_push_subscription`), `savePush` | `pushToggle(` |
 
 ## Supabase-Anbindung
@@ -56,6 +56,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Push (V1.1, Migration `20261211130000_microtrack_push`): `microtrack_push_settings` (`slots_off`, `free_enabled`, `late_enabled`/`late_time`, `timezone`),
   `microtrack_push_subscriptions`; Edge Function `microtrack-push` (GET = VAPID-Key, Cron alle 5 min → `microtrack_push_claim`, Text kommt fertig vom Server).
 - RPCs: `microtrack_is_member()`, `overall_app_role(p_app)`. Fälligkeit in der DB: `microtrack_due(user, tag)` (Push + Kachel) – Logik gleich halten mit `dueOn`. Kachel-KPI im Dashboard: `overall_tile_kpis` → `microtrack: { open, low }`.
+- Alles aus dem Import ist in der App bearbeitbar (Produkt, Einnahme-Details `conditions`, Regeln `RULE_TYPES`, Termine, Befunde, Labortests).
 - Import-Format: `supplements.json` Schema 1.0 (products, time_slots, intake_plan, rules, followups, findings, not_supplemented, labs); erneuter Import aktualisiert per `ext_id`/`code`, Vorrat bleibt.
 
 ## Design-Tokens (`:root`, Dark über `.dark` auf `<html>`)
