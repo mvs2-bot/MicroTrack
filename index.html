@@ -304,7 +304,34 @@
     .factive .chip svg { width: 12px; height: 12px; }
     .stat[aria-pressed="true"] { box-shadow: var(--shadow), inset 0 0 0 2px currentColor; }
     .lab svg { width: 100%; height: 56px; display: block; }
-    .lab svg { width: 100%; height: 56px; display: block; }
+    /* Labor-Detail (Dialog): Kopfzahl · Einordnung · Erklärung · Messungen */
+    .ld-hero { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 12px; }
+    .ld-hero.ok { border-left-color: var(--ok); } .ld-hero.warn { border-left-color: var(--warn); } .ld-hero.danger { border-left-color: var(--danger); }
+    .ld-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ld-top > div { color: var(--mute); font-size: var(--fs-s); }
+    .ld-top b { font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+    .ld-sub { margin-top: 2px; font-size: var(--fs-xs); color: var(--mute); }
+    .ld-bar { margin-top: 12px; } .ld-bar .rbar { width: 100%; }
+    .ld-spark { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--sep); }
+    .ld-spark h4 { font-size: var(--fs-xs); font-weight: 600; color: var(--mute); margin: 0 0 4px; } .ld-spark h4 span { font-weight: 400; }
+    .ld-dates { display: flex; justify-content: space-between; font-size: var(--fs-2xs); color: var(--mute); margin-top: 2px; }
+    .ld-verd { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--well); }
+    .ld-verd .gi { flex: 0 0 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--card); color: var(--mute); }
+    .ld-verd .gi .ic { width: 15px; height: 15px; }
+    .ld-verd b { display: block; font-size: var(--fs); color: var(--ink); }
+    .ld-verd p { font-size: var(--fs-s); color: var(--text); margin-top: 1px; }
+    .ld-verd.ok { background: var(--ok-soft); } .ld-verd.ok .gi, .ld-verd.ok b { color: var(--ok); }
+    .ld-verd.warn { background: var(--warn-soft); } .ld-verd.warn .gi, .ld-verd.warn b { color: var(--warn); }
+    .ld-verd.danger { background: var(--danger-soft); } .ld-verd.danger .gi, .ld-verd.danger b { color: var(--danger); }
+    .ld-sec { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 2px 12px; }
+    .ld-k { padding: 9px 0; border-top: 1px solid var(--sep); }
+    .ld-k:first-child { border-top: 0; }
+    .ld-k h4, .ld-h h4, .sub-h { font-size: var(--fs-xs); font-weight: 600; color: var(--mute); margin: 0 0 2px; }
+    .ld-k p { font-size: var(--fs-s); color: var(--text); margin: 0; }
+    .ld-k.on h4 { color: var(--ink); } .ld-k.on p { color: var(--ink); }
+    .ld-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 2px; min-height: 30px; }
+    .ld-h h4 { font-size: var(--fs-m); font-weight: 700; color: var(--ink); margin: 0; }
+    .sub-h { margin: 16px 0 0; font-size: var(--fs-m); font-weight: 700; color: var(--ink); }
     .lab .band { fill: var(--ok-soft); }
     .lab .line { fill: none; stroke: var(--p1); stroke-width: 2; vector-effect: non-scaling-stroke; }
     .lab .pt { fill: var(--p1); }
@@ -472,7 +499,6 @@
       main { padding-top: 8px; }
       .cols.over { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
       .cols.over > .c-hist { grid-column: 1 / -1; }
-      .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .cols.plan { grid-template-columns: minmax(0, 1fr); align-items: start; }
       .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .toast { bottom: 24px; }
@@ -484,10 +510,11 @@
       .cols.over { grid-template-columns: minmax(360px, 1.1fr) minmax(300px, .9fr) minmax(360px, 1.2fr); gap: 20px; }
       .cols.over > .c-hist { grid-column: auto; }
       .cols.labsv { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); align-items: start; }
-      .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card { padding: 18px 20px; }
       .cols.plan { grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); }
     }
+    /* Laborbereiche erst bei viel Breite zweispaltig, sonst werden Namen abgeschnitten */
+    @media (min-width: 1600px) { .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 1600px) {
       body { font-size: 15px; }
       .wrap { max-width: 1520px; }
@@ -565,6 +592,7 @@
     shield:  svg('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'),
     out:     svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),
     person:  svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
+    trash:   svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
     undo:    svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
     edit:    svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
     filter:  svg('<path d="M4 6h16M7 12h10M10 18h4"/>'),
@@ -586,6 +614,92 @@
     'Fette': ['CHOL', 'HDL', 'LDL', 'NONHDL', 'TRI', 'LPA'],
     'Entzündung & Immunsystem': ['CRP', 'BSG-1', 'BSG', 'ANAK', 'CCPA', 'RF', 'LYME-G', 'LYME-M', 'LYMWBG', 'LYMWBM', 'RV_HRV'],
   };
+  // Allgemeines Wissen je Laborcode (keine persönlichen Daten): w = Aufgabe im Körper, lo = zu niedrig, hi = zu hoch,
+  // s = wie ernst eine Abweichung meist ist (1 = meist harmlos, 2 = beobachten, 3 = ernst nehmen), m = Hinweis zu leichten Abweichungen.
+  // Eigene Texte je Test überschreiben das in settings.info.lab_info[code] (Dialog „Test bearbeiten“). Ersetzt keine ärztliche Einschätzung.
+  const LAB_INFO = {
+    FERRIT: { w: 'Speicherform von Eisen. Zeigt, wie voll die Eisenspeicher sind, bevor das Blutbild etwas merkt.', lo: 'Leere Eisenspeicher: Müdigkeit, weniger Leistung im Sport, Haarausfall, Unruhe in den Beinen. Später Blutarmut.', hi: 'Kommt bei Entzündungen, Infekten oder Leberbelastung vor, selten durch Eisenüberladung.', s: 2, m: 'Werte knapp unter der Grenze sind häufig und lassen sich mit Eisen gut auffüllen.' },
+    FE: { w: 'Eisen im Blut. Schwankt stark über den Tag und nach dem Essen.', lo: 'Kann auf Eisenmangel deuten, Ferritin ist aussagekräftiger.', hi: 'Oft nach Eisen-Einnahme oder Mahlzeit, allein wenig aussagekräftig.', s: 1 },
+    TRANSF: { w: 'Transporteiweiß für Eisen.', lo: 'Bei Entzündung oder Eiweißmangel.', hi: 'Typisch bei Eisenmangel, der Körper baut mehr Transporter.', s: 1 },
+    TSAT: { w: 'Anteil des Transporteiweißes, das mit Eisen beladen ist.', lo: 'Wenig verfügbares Eisen, passt zu Eisenmangel.', hi: 'Kann auf Eisenüberladung deuten, ärztlich einordnen lassen.', s: 2 },
+    HB: { w: 'Roter Blutfarbstoff, transportiert Sauerstoff.', lo: 'Blutarmut (Anämie): Müdigkeit, Atemnot bei Belastung, Blässe.', hi: 'Bei Flüssigkeitsmangel, Rauchen, Höhe oder viel Ausdauersport.', s: 3, m: 'Leichte Abweichungen durch Trinkmenge sind häufig.' },
+    HK: { w: 'Anteil der Blutzellen am Blutvolumen.', lo: 'Passt zu Blutarmut oder viel Flüssigkeit.', hi: 'Meist zu wenig getrunken.', s: 1, m: 'Hängt stark von der Trinkmenge ab.' },
+    ERY: { w: 'Rote Blutkörperchen, tragen den Sauerstoff.', lo: 'Blutarmut, z. B. durch Eisen-, B12- oder Folsäuremangel.', hi: 'Oft Flüssigkeitsmangel, selten eine Bluterkrankung.', s: 2 },
+    MCV: { w: 'Größe der roten Blutkörperchen.', lo: 'Kleine Zellen, typisch bei Eisenmangel.', hi: 'Große Zellen, typisch bei B12- oder Folsäuremangel oder Alkohol.', s: 1 },
+    MCH: { w: 'Farbstoffgehalt je rotem Blutkörperchen.', lo: 'Passt zu Eisenmangel.', hi: 'Passt zu B12- oder Folsäuremangel.', s: 1 },
+    HBE: { w: 'Farbstoffgehalt je rotem Blutkörperchen (= MCH).', lo: 'Passt zu Eisenmangel.', hi: 'Passt zu B12- oder Folsäuremangel.', s: 1 },
+    MCHC: { w: 'Farbstoffdichte in den roten Blutkörperchen.', lo: 'Passt zu Eisenmangel.', hi: 'Selten, oft Messeffekt.', s: 1 },
+    RDW: { w: 'Wie unterschiedlich groß die roten Blutkörperchen sind.', lo: 'Ohne Bedeutung.', hi: 'Früher Hinweis auf Eisen-, B12- oder Folsäuremangel.', s: 1 },
+    RETI: { w: 'Junge rote Blutkörperchen, zeigen die Blutbildung.', lo: 'Wenig Neubildung, z. B. bei Mangel an Eisen oder B12.', hi: 'Mehr Neubildung, z. B. nach Blutverlust oder Eisengabe.', s: 2 },
+    LEUKO: { w: 'Weiße Blutkörperchen, die Abwehrzellen.', lo: 'Nach Virusinfekten häufig und vorübergehend. Dauerhaft niedrig ärztlich klären.', hi: 'Bei Infekten, Stress, Sport oder Rauchen.', s: 2, m: 'Leichte Abweichungen sind nach Infekten oder Sport häufig und harmlos.' },
+    THRO: { w: 'Blutplättchen, wichtig für die Blutgerinnung.', lo: 'Blaue Flecken, Nasenbluten. Deutlich niedrig ärztlich klären.', hi: 'Bei Entzündungen oder Eisenmangel.', s: 2, m: 'Knapp außerhalb meist ohne Bedeutung.' },
+    NEUTR: { w: 'Abwehrzellen gegen Bakterien.', lo: 'Nach Virusinfekten häufig.', hi: 'Bei bakteriellen Infekten oder Stress.', s: 1 },
+    LYMPHO: { w: 'Abwehrzellen gegen Viren, bilden Antikörper.', lo: 'Bei Stress oder Infekten vorübergehend.', hi: 'Bei Virusinfekten.', s: 1 },
+    MONOZ: { w: 'Fresszellen der Abwehr.', lo: 'Meist ohne Bedeutung.', hi: 'Nach Infekten häufig.', s: 1 },
+    EOSIN: { w: 'Abwehrzellen bei Allergien und Parasiten.', lo: 'Ohne Bedeutung.', hi: 'Bei Allergien, Heuschnupfen oder Asthma.', s: 1 },
+    BASO: { w: 'Seltene Abwehrzellen, beteiligt an Allergien.', lo: 'Ohne Bedeutung.', hi: 'Leicht erhöht meist ohne Bedeutung.', s: 1 },
+    VD325O: { w: 'Speicherform von Vitamin D. Wichtig für Knochen, Muskeln und Abwehr.', lo: 'Schwächere Knochen und Muskeln, mehr Infekte. Im Winter sehr häufig.', hi: 'Erst sehr hoch problematisch (zu viel Calcium), fast nur durch hohe Dosen.', s: 1, m: 'Leicht niedrig ist im Winter normal und gut mit Vitamin D auszugleichen.' },
+    VITD: { alias: 'VD325O' },
+    VITB12: { w: 'Für Nerven, Blutbildung und Energie.', lo: 'Müdigkeit, Kribbeln in Händen und Füßen, Konzentrationsprobleme. Über lange Zeit Nervenschäden.', hi: 'Meist durch Präparate, in der Regel harmlos.', s: 2, m: 'Niedrig-normal: Holo-TC zeigt, ob wirklich ein Mangel besteht.' },
+    HOLOTC: { w: 'Aktives Vitamin B12, früher Marker für einen Mangel.', lo: 'Früher B12-Mangel, auch wenn B12 noch normal ist.', hi: 'Meist durch Präparate, harmlos.', s: 2 },
+    FOLSRE: { w: 'Folsäure, für Zellteilung und Blutbildung.', lo: 'Müdigkeit, Blutarmut. Wichtig bei Kinderwunsch.', hi: 'Meist durch Präparate, harmlos.', s: 1 },
+    FOLS: { alias: 'FOLSRE' },
+    VITB6: { w: 'Für Eiweißstoffwechsel und Nerven.', lo: 'Selten, Haut- und Nervenbeschwerden.', hi: 'Bei sehr hohen Dosen über Monate Nervenschäden möglich.', s: 2 },
+    TSH: { w: 'Steuerhormon der Schilddrüse aus der Hirnanhangdrüse.', lo: 'Kann auf eine Überfunktion deuten: Unruhe, Herzklopfen, Gewichtsverlust.', hi: 'Kann auf eine Unterfunktion deuten: Müdigkeit, Frieren, Gewichtszunahme.', s: 2, m: 'Leicht außerhalb ohne Beschwerden: meist nur kontrollieren.' },
+    'TSH-0': { alias: 'TSH' },
+    FT3: { w: 'Aktives Schilddrüsenhormon.', lo: 'Passt zu Unterfunktion oder Kaloriendefizit.', hi: 'Passt zu Überfunktion.', s: 2 },
+    FT4: { w: 'Schilddrüsenhormon, Vorstufe von FT3.', lo: 'Passt zu Unterfunktion.', hi: 'Passt zu Überfunktion.', s: 2 },
+    TPO: { w: 'Antikörper gegen die Schilddrüse.', lo: 'Ohne Bedeutung.', hi: 'Hinweis auf Hashimoto, regelmäßig TSH kontrollieren.', s: 2 },
+    'HB-A1': { w: 'Langzeit-Blutzucker der letzten 2–3 Monate.', lo: 'Selten, ohne Bedeutung.', hi: 'Vorstufe oder Diabetes. Bewegung und Ernährung helfen.', s: 3, m: 'Knapp darüber: Vorstufe, gut beeinflussbar.' },
+    HBA1C: { alias: 'HB-A1' },
+    GLUK: { w: 'Blutzucker im Moment der Abnahme.', lo: 'Unterzucker: Zittern, Schwitzen, Heißhunger.', hi: 'Nicht nüchtern oft harmlos, nüchtern erhöht ärztlich klären.', s: 2, m: 'Hängt stark davon ab, ob nüchtern gemessen wurde.' },
+    INSUL: { w: 'Hormon, das Zucker in die Zellen bringt.', lo: 'Nüchtern ohne Bedeutung.', hi: 'Hinweis auf Insulinresistenz.', s: 2 },
+    CK: { w: 'Muskelenzym. Steigt, wenn Muskeln arbeiten oder verletzt sind.', lo: 'Ohne Bedeutung.', hi: 'Nach Krafttraining oder Sport sehr häufig und harmlos. Ohne Sport deutlich erhöht ärztlich klären.', s: 1, m: 'Nach Training oft das Mehrfache der Grenze, das ist normal.' },
+    'CK-NAC': { alias: 'CK' },
+    LDH: { w: 'Enzym in fast allen Zellen.', lo: 'Ohne Bedeutung.', hi: 'Nach Sport oder durch die Blutabnahme leicht erhöht, sonst unspezifisch.', s: 1 },
+    ZINK: { w: 'Für Abwehr, Haut, Haare und Wundheilung.', lo: 'Infektanfälligkeit, Haarausfall, schlechte Wundheilung.', hi: 'Durch Präparate; dauerhaft hoch stört die Kupferaufnahme.', s: 1 },
+    MG: { w: 'Für Muskeln, Nerven und Energie.', lo: 'Muskelkrämpfe, Zucken, Müdigkeit.', hi: 'Selten, meist durch Präparate bei schwacher Niere.', s: 1 },
+    SELEN: { w: 'Für Schilddrüse und Zellschutz.', lo: 'Kann die Schilddrüse belasten.', hi: 'Zu viel über längere Zeit schädlich, Präparate vorsichtig dosieren.', s: 2 },
+    KREA: { w: 'Abbauprodukt der Muskeln, zeigt die Nierenfunktion.', lo: 'Bei wenig Muskelmasse, ohne Bedeutung.', hi: 'Bei viel Muskelmasse, Kreatin-Einnahme oder Fleisch leicht erhöht. Deutlich erhöht: Niere prüfen.', s: 2, m: 'Kreatin als Supplement erhöht den Wert leicht, ohne dass die Niere leidet.' },
+    MDRD: { w: 'Geschätzte Filterleistung der Nieren (eGFR), berechnet aus Kreatinin.', lo: 'Kann auf eine eingeschränkte Nierenfunktion deuten. Bei Muskulösen oder Kreatin-Einnahme oft zu niedrig geschätzt.', hi: 'Ohne Bedeutung.', s: 2, m: 'Bei Kreatin-Einnahme besser Cystatin C messen.' },
+    EGFR: { alias: 'MDRD' },
+    HS: { w: 'Harnsäure, Abbauprodukt aus Eiweiß und Zellen.', lo: 'Ohne Bedeutung.', hi: 'Gichtrisiko, steigt durch Fleisch, Alkohol, Fruchtzucker und Flüssigkeitsmangel.', s: 2, m: 'Leicht erhöht ohne Beschwerden: meist nur beobachten.' },
+    HST: { alias: 'HS' },
+    KALI: { w: 'Für Herzrhythmus, Muskeln und Nerven.', lo: 'Muskelschwäche, Herzstolpern.', hi: 'Oft Messeffekt durch langes Stauen oder Liegen der Probe. Echt erhöht ärztlich klären.', s: 3, m: 'Leicht erhöht ist häufig ein Fehler bei der Abnahme.' },
+    NA: { w: 'Salz im Blut, steuert den Wasserhaushalt.', lo: 'Bei sehr viel Trinken oder manchen Medikamenten.', hi: 'Meist zu wenig getrunken.', s: 2, m: 'Knapp außerhalb meist ohne Bedeutung.' },
+    CAGES: { w: 'Calcium für Knochen, Muskeln und Nerven.', lo: 'Kribbeln, Krämpfe. Oft durch niedriges Albumin vorgetäuscht.', hi: 'Bei hoher Vitamin-D-Dosis oder Nebenschilddrüse, ärztlich klären.', s: 2 },
+    CA: { alias: 'CAGES' },
+    GOT: { w: 'Enzym in Leber und Muskeln (AST).', lo: 'Ohne Bedeutung.', hi: 'Nach Sport (Muskel) oder bei Leberbelastung.', s: 1, m: 'Nach Krafttraining oft leicht erhöht.' },
+    GPT: { w: 'Leberenzym (ALT), recht spezifisch für die Leber.', lo: 'Ohne Bedeutung.', hi: 'Leberbelastung, z. B. Fettleber, Alkohol, Medikamente, auch intensives Training.', s: 2, m: 'Leicht erhöht ist häufig und oft vorübergehend.' },
+    GGT: { w: 'Leberenzym, reagiert empfindlich auf Alkohol.', lo: 'Ohne Bedeutung.', hi: 'Alkohol, Fettleber, Medikamente oder Gallenwege.', s: 2 },
+    AP: { w: 'Enzym in Knochen und Galle.', lo: 'Selten, z. B. bei Zinkmangel.', hi: 'Knochenwachstum oder Gallenstau.', s: 2 },
+    LIP: { w: 'Verdauungsenzym der Bauchspeicheldrüse.', lo: 'Ohne Bedeutung.', hi: 'Deutlich erhöht mit Bauchschmerzen: sofort ärztlich klären. Leicht erhöht oft harmlos.', s: 2 },
+    BILI: { w: 'Abbauprodukt des roten Blutfarbstoffs.', lo: 'Ohne Bedeutung.', hi: 'Leicht erhöht oft harmlos (Gilbert-Syndrom), sonst Leber oder Galle prüfen.', s: 1 },
+    GESE: { w: 'Gesamtes Eiweiß im Blut.', lo: 'Eiweißmangel oder viel Flüssigkeit.', hi: 'Meist zu wenig getrunken.', s: 1 },
+    EALBUM: { w: 'Wichtigstes Bluteiweiß, hält Wasser in den Gefäßen.', lo: 'Bei Entzündung, Leber- oder Nierenproblemen, Mangelernährung.', hi: 'Meist zu wenig getrunken.', s: 1 },
+    'A1-GL': { w: 'Eiweißgruppe, steigt bei Entzündung.', lo: 'Selten, angeborener Mangel möglich.', hi: 'Bei Entzündungen.', s: 1 },
+    'A2-GL': { w: 'Eiweißgruppe, steigt bei Entzündung.', lo: 'Ohne große Bedeutung.', hi: 'Bei Entzündungen.', s: 1 },
+    'B-GL': { w: 'Eiweißgruppe mit Transporteiweißen.', lo: 'Ohne große Bedeutung.', hi: 'Bei Eisenmangel oder hohen Blutfetten.', s: 1 },
+    'G-GL': { w: 'Antikörper (Immunglobuline).', lo: 'Schwächere Abwehr.', hi: 'Bei chronischen Entzündungen oder Infekten.', s: 2 },
+    CHOL: { w: 'Gesamtcholesterin, Baustoff für Zellen und Hormone.', lo: 'Selten problematisch.', hi: 'Langfristig Risiko für Herz und Gefäße, entscheidend sind LDL und Non-HDL.', s: 1 },
+    HDL: { w: '„Gutes“ Cholesterin, bringt Fett zur Leber zurück.', lo: 'Etwas höheres Herz-Kreislauf-Risiko. Bewegung hebt es.', hi: 'Meist günstig.', s: 1 },
+    LDL: { w: '„Schlechtes“ Cholesterin, kann sich in Gefäßen ablagern.', lo: 'Günstig.', hi: 'Langfristig Risiko für Herz und Gefäße. Zielwert hängt vom persönlichen Risiko ab.', s: 2, m: 'Ein leicht erhöhter Wert ist kein akutes Problem, sondern ein Langzeitrisiko.' },
+    NONHDL: { w: 'Alle „schlechten“ Fette zusammen.', lo: 'Günstig.', hi: 'Langfristig Risiko für Herz und Gefäße.', s: 2 },
+    TRI: { w: 'Blutfette aus Nahrung und Leber.', lo: 'Ohne Bedeutung.', hi: 'Nicht nüchtern oft harmlos. Nüchtern hoch: Zucker, Alkohol, Bewegungsmangel.', s: 1 },
+    LPA: { w: 'Erbliches Blutfett, kaum beeinflussbar.', lo: 'Günstig.', hi: 'Erhöhtes Herz-Kreislauf-Risiko, einmal messen reicht.', s: 2 },
+    CRP: { w: 'Entzündungswert, steigt innerhalb von Stunden.', lo: 'Günstig.', hi: 'Infekt oder Entzündung. Leicht erhöht nach Sport oder Erkältung häufig.', s: 2, m: 'Leicht erhöht ohne Beschwerden: in ein paar Wochen nochmal messen.' },
+    'BSG-1': { w: 'Blutsenkung, grober Entzündungswert.', lo: 'Ohne Bedeutung.', hi: 'Bei Entzündungen, steigt langsam.', s: 1 },
+    BSG: { alias: 'BSG-1' },
+    ANAK: { w: 'Antikörper gegen Zellkerne, Suchtest für Autoimmunerkrankungen.', lo: 'Ohne Bedeutung.', hi: 'Niedrige Titer sind bei Gesunden häufig. Nur mit Beschwerden bedeutsam.', s: 2 },
+    CCPA: { w: 'Antikörper, typisch für Rheuma (rheumatoide Arthritis).', lo: 'Ohne Bedeutung.', hi: 'Hinweis auf Rheuma, ärztlich klären.', s: 3 },
+    RF: { w: 'Rheumafaktor.', lo: 'Ohne Bedeutung.', hi: 'Bei Rheuma, aber auch bei Gesunden und nach Infekten.', s: 2 },
+    'LYME-G': { w: 'Antikörper gegen Borrelien (Zecken). IgG zeigt eine frühere oder länger bestehende Infektion.', lo: 'Kein Hinweis auf Kontakt.', hi: 'Kontakt mit Borrelien, oft eine alte, ausgeheilte Infektion. Bedeutsam nur zusammen mit Beschwerden und Immunoblot.', s: 2, m: 'Positive Antikörper allein sind keine Erkrankung.' },
+    'LYME-M': { w: 'Antikörper gegen Borrelien. IgM zeigt eher eine frische Infektion.', lo: 'Kein Hinweis auf frische Infektion.', hi: 'Kann auf eine frische Infektion deuten, oft aber unspezifisch. Mit Immunoblot und Beschwerden einordnen.', s: 2 },
+    LYMWBG: { w: 'Bestätigungstest (Immunoblot) für Borrelien-IgG.', lo: 'Kein Hinweis.', hi: 'Bestätigt Kontakt mit Borrelien. Behandlung nur bei passenden Beschwerden.', s: 2 },
+    LYMWBM: { w: 'Bestätigungstest (Immunoblot) für Borrelien-IgM.', lo: 'Kein Hinweis.', hi: 'Spricht für eine frischere Infektion, ärztlich einordnen.', s: 3 },
+    RV_HRV: { w: 'Nachweis von Rhinoviren (Erkältungsviren).', lo: 'Kein Nachweis.', hi: 'Gewöhnliche Erkältung, heilt von selbst.', s: 1 },
+  };
+  const SEV = { 1: ['Meist harmlos', 'ok'], 2: ['Beobachten', 'warn'], 3: ['Ärztlich klären', 'danger'] };
   const labGroupOf = t => t.category || Object.keys(LAB_CODES).find(g => LAB_CODES[g].includes(String(t.code || '').toUpperCase())) || 'Sonstiges';
   const WD_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const isoDow = iso => (fromISO(iso).getDay() + 6) % 7 + 1;   // 1 = Mo … 7 = So
@@ -1247,13 +1361,43 @@
     <div class="dlg-b">
       <template x-if="lb"><div>
         <template x-if="lb.test">
-          <div>
-            <div style="display:flex;gap:10px;align-items:flex-start;margin-top:8px"><p class="hint" style="flex:1" x-text="refText(lb.test) + (lb.test.note ? ' · ' + lb.test.note : '')"></p>
-              <button class="link" type="button" @click="openInfo('test', lb.test.id)">Test bearbeiten</button></div>
-            <div x-html="chartable(lb.test) ? sparkline(lb.test, true) : ''" class="lab" style="padding:0"></div>
+          <div class="ld">
+            <!-- Kopfzahl: letzter Wert, Status, Referenz, Bereichsbalken bzw. Verlauf -->
+            <div class="ld-hero" :class="labTone(lb.test) || 'none'">
+              <div class="ld-top">
+                <div><b class="num" x-text="latestText(lb.test)"></b> <span x-text="lb.test.unit || ''"></span></div>
+                <span class="chip" :class="labTone(lb.test)" x-show="LAB_STATUS[labStatus(lb.test)]" x-text="LAB_STATUS[labStatus(lb.test)]?.[0]"></span>
+              </div>
+              <div class="ld-sub"><span x-text="latest(lb.test) ? longDate(latest(lb.test).measured_on) : 'noch kein Wert'"></span> · <span x-text="refText(lb.test)"></span>
+                <template x-if="labTrend(lb.test)"><span> · vorher <span class="tr" :class="labTrend(lb.test).cls" x-text="labTrend(lb.test).text"></span></span></template></div>
+              <div class="ld-bar" x-show="labBar(lb.test)" x-html="labBar(lb.test)"></div>
+              <template x-if="valuesOf(lb.test).filter(v => v.value_num != null).length > 1">
+                <div class="ld-spark"><h4>Verlauf <span>· grün = Referenzbereich</span></h4><div class="lab" x-html="sparkline(lb.test, true)"></div>
+                  <div class="ld-dates"><span x-text="shortDate(valuesOf(lb.test).filter(v => v.value_num != null)[0].measured_on)"></span><span x-text="shortDate(latest(lb.test).measured_on)"></span></div></div>
+              </template>
+            </div>
+            <!-- Einordnung -->
+            <template x-if="labVerdict(lb.test)">
+              <div class="ld-verd" :class="labVerdict(lb.test).tone">
+                <span class="gi" x-html="labVerdict(lb.test).lvl >= 3 ? IC.info : labVerdict(lb.test).lvl === 2 ? IC.hist : IC.check"></span>
+                <div><b x-text="labVerdict(lb.test).title"></b><p x-text="labVerdict(lb.test).text"></p></div>
+              </div>
+            </template>
+            <!-- Erklärung -->
+            <div class="ld-sec" x-show="labInfo(lb.test).w || labInfo(lb.test).lo || labInfo(lb.test).hi">
+              <div class="ld-k" x-show="labInfo(lb.test).w"><h4>Aufgabe im Körper</h4><p x-text="labInfo(lb.test).w"></p></div>
+              <template x-for="d in (labDir(lb.test) === 'high' ? ['hi', 'lo'] : ['lo', 'hi'])" :key="d">
+                <div class="ld-k" :class="labDir(lb.test) === (d === 'lo' ? 'low' : 'high') && 'on'" x-show="labInfo(lb.test)[d]">
+                  <h4 x-text="(d === 'lo' ? 'Zu niedrig' : 'Zu hoch') + (labDir(lb.test) === (d === 'lo' ? 'low' : 'high') ? ' – trifft zu' : '')"></h4><p x-text="labInfo(lb.test)[d]"></p></div>
+              </template>
+            </div>
+            <div class="ld-sec" x-show="lb.test.note"><div class="ld-k"><h4>Deine Notiz</h4><p x-text="lb.test.note"></p></div></div>
+            <p class="hint" style="margin:8px 2px 0" x-show="labInfo(lb.test).w">Allgemeine Infos, ersetzen keine ärztliche Einschätzung.</p>
+            <!-- Messungen -->
+            <div class="ld-h"><h4>Messungen</h4><button class="pbtn" type="button" @click="openInfo('test', lb.test.id)"><span x-html="IC.edit"></span>Test bearbeiten</button></div>
             <template x-for="v in valuesOf(lb.test).slice().reverse()" :key="v.id">
-              <div class="row"><div class="nm"><b x-text="(v.value_num != null ? fmtNum(v.value_num) : v.value_text) + ' ' + (lb.test.unit || '')"></b><span x-text="longDate(v.measured_on) + (v.note ? ' · ' + v.note : '')"></span></div>
-                <button class="btn small ghost" type="button" @click="deleteLabValue(v)">Löschen</button></div>
+              <div class="row"><div class="nm"><b class="num" x-text="(v.value_num != null ? fmtNum(v.value_num) : v.value_text) + ' ' + (lb.test.unit || '')"></b><span x-text="longDate(v.measured_on) + (v.note ? ' · ' + v.note : '')"></span></div>
+                <button class="ib" type="button" @click="deleteLabValue(v)" title="Messung löschen" :aria-label="'Messung vom ' + longDate(v.measured_on) + ' löschen'" x-html="IC.trash"></button></div>
             </template>
           </div>
         </template>
@@ -1266,7 +1410,7 @@
             </div></template>
           </div>
         </template>
-        <h3 style="margin-top:16px;font-size:15px" x-show="lb.test">Neuer Wert</h3>
+        <div class="ld-h" x-show="lb.test"><h4>Neuer Wert</h4></div>
         <div class="two">
           <label class="f">Datum<input type="date" x-model="lb.date" required></label>
           <label class="f">Wert<input type="text" inputmode="decimal" x-model="lb.value" maxlength="40" required placeholder="z. B. 12,6 oder <0,10"></label>
@@ -1329,6 +1473,13 @@
         </div>
         <label class="f">Referenz als Text (optional)<input type="text" x-model="inf.ref_text" maxlength="80" placeholder="z. B. negativ"></label>
         <label class="f">Notiz<textarea x-model="inf.note" maxlength="500"></textarea></label>
+        <h4 class="sub-h">Erklärung</h4>
+        <label class="f">Aufgabe im Körper<textarea x-model="inf.w" maxlength="400" rows="2"></textarea></label>
+        <label class="f">Zu niedrig bedeutet<textarea x-model="inf.lo" maxlength="400" rows="2"></textarea></label>
+        <label class="f">Zu hoch bedeutet<textarea x-model="inf.hi" maxlength="400" rows="2"></textarea></label>
+        <label class="f">Wie ernst ist eine Abweichung meist?<select x-model="inf.s"><option value="1">Meist harmlos</option><option value="2">Beobachten</option><option value="3">Ärztlich klären</option></select></label>
+        <label class="f">Hinweis zu leichten Abweichungen<textarea x-model="inf.m" maxlength="300" rows="2"></textarea></label>
+        <p class="hint" style="margin-top:6px">Vorgaben stammen aus dem allgemeinen Katalog der App. Geänderte Texte gelten nur für dich.</p>
       </div></template>
       <p class="msg" x-show="infErr" x-text="infErr" style="margin-top:12px"></p>
       <div class="btn-row" x-show="inf && inf.i != null && inf.kind !== 'test'">
@@ -2073,7 +2224,36 @@
         const cls = dist(v) < dist(pv) ? 'good' : dist(v) > dist(pv) ? 'bad' : '';
         return { text: (v > pv ? '↑ ' : '↓ ') + this.fmtNum(pv), cls };
       },
-      labSub(t) { const st = LAB_STATUS[this.labStatus(t)]?.[0]; return [st && this.labStatus(t) !== 'ok' ? st : null, this.refText(t).replace('Referenz ', 'Ref. ')].filter(Boolean).join(' · '); },
+      labSub(t) {
+        const st = LAB_STATUS[this.labStatus(t)]?.[0], v = this.labVerdict(t);
+        // außerhalb: Status + Einordnung (Referenz steht im Detail), sonst die Referenz
+        if (st && this.labStatus(t) !== 'ok') return st + (v && v.lvl ? ' · ' + v.title.toLowerCase() : '');
+        return this.refText(t).replace('Referenz ', 'Ref. ');
+      },
+      // Wissen je Test: Katalog LAB_INFO (über Code, mit Alias) + eigene Texte aus settings.info.lab_info[code]
+      labInfoBase(t) { let k = String(t?.code || '').toUpperCase(), b = LAB_INFO[k]; if (b?.alias) b = LAB_INFO[b.alias]; return b || {}; },
+      labInfo(t) { const own = (this.settings.info.lab_info || {})[t?.code] || {}; return { ...this.labInfoBase(t), ...own }; },
+      labDir(t) {
+        const st = this.labStatus(t); if (/low/.test(st || '')) return 'low'; if (/high/.test(st || '')) return 'high';
+        const v = this.latest(t); if (v?.value_num == null) return null;
+        if (t.ref_low != null && +v.value_num < +t.ref_low) return 'low'; if (t.ref_high != null && +v.value_num > +t.ref_high) return 'high'; return null;
+      },
+      // Einordnung: wie weit außerhalb (in % der Grenze) × wie ernst Abweichungen bei diesem Wert meist sind (LAB_INFO.s)
+      labVerdict(t) {
+        const st = this.labStatus(t); if (!st || st === 'info') return null;
+        if (st === 'ok') return { lvl: 0, title: 'Im Normbereich', text: 'Alles gut, kein Handlungsbedarf.', tone: 'ok' };
+        const inf = this.labInfo(t), sev = +inf.s || 2, v = this.latest(t), dir = this.labDir(t);
+        let dev = null;
+        if (v?.value_num != null) {
+          const x = +v.value_num, lo = t.ref_low != null ? +t.ref_low : null, hi = t.ref_high != null ? +t.ref_high : null;
+          if (dir === 'low' && lo) dev = Math.max(0, (lo - x) / Math.abs(lo)); else if (dir === 'high' && hi) dev = Math.max(0, (x - hi) / Math.abs(hi));
+        }
+        const mild = ['borderline', 'slightly_low', 'slightly_high'].includes(st);
+        const lvl = dev != null ? (dev <= .1 ? Math.max(1, sev - 1) : dev <= .5 ? sev : Math.min(3, sev + 1)) : (mild ? Math.max(1, sev - 1) : sev);
+        const how = dev == null ? '' : dev < .005 ? 'Genau an der Grenze. ' : `${dev < .1 ? 'Knapp' : this.fmtNum(Math.round(dev * 100)) + ' %'} ${dir === 'low' ? 'unter' : 'über'} der Grenze. `;
+        const gen = { 1: 'In der Regel ohne Folgen.', 2: 'Im Blick behalten und bei der nächsten Kontrolle erneut messen.', 3: 'Mit Arzt oder Ärztin besprechen.' }[lvl];
+        return { lvl, title: SEV[lvl][0], tone: SEV[lvl][1], text: how + (inf.m && lvl <= sev && (dev == null || dev <= .15) ? inf.m : gen) };
+      },
       // Kleiner Verlauf mit Referenzband (grün), Punkte = Messwerte
       sparkline(t, big) {
         const vs = this.valuesOf(t).filter(v => v.value_num != null); if (!vs.length) return '';
@@ -2169,7 +2349,9 @@
           this.inf = { kind, i, substance: n.substance || '', reason: n.reason || '', action: n.action || '' };
         } else if (kind === 'test') {
           const t = this.labTests.find(x => x.id === i);
-          this.inf = { kind, i, name: t.name, unit: t.unit || '', category: labGroupOf(t), ref_low: t.ref_low ?? '', ref_high: t.ref_high ?? '', ref_text: t.ref_text || '', note: t.note || '' };
+          const li = this.labInfo(t);
+          this.inf = { kind, i, code: t.code, name: t.name, unit: t.unit || '', category: labGroupOf(t), ref_low: t.ref_low ?? '', ref_high: t.ref_high ?? '', ref_text: t.ref_text || '', note: t.note || '',
+            w: li.w || '', lo: li.lo || '', hi: li.hi || '', m: li.m || '', s: String(li.s || 2) };
         }
         this.$refs.dlgInfo.showModal();
       },
@@ -2221,6 +2403,12 @@
               ref_low: lo, ref_high: hi, ref_text: f.ref_text.trim() || null, note: f.note.trim() || null }).eq('id', f.i).select().single());
             this.labTests = this.labTests.map(x => x.id === f.i ? data : x);
             if (this.lb?.test?.id === f.i) this.lb.test = data;
+            // Erklärung: nur speichern, was vom Katalog abweicht
+            const base = this.labInfoBase({ code: f.code }), own = {};
+            for (const k of ['w', 'lo', 'hi', 'm']) { const v = f[k].trim(); if (v !== (base[k] || '')) own[k] = v; }
+            if (+f.s !== (base.s || 2)) own.s = +f.s;
+            const all = { ...(I.lab_info || {}) }; if (Object.keys(own).length) all[f.code] = own; else delete all[f.code];
+            if (JSON.stringify(all) !== JSON.stringify(I.lab_info || {})) await this.saveSettings({ info: { ...I, lab_info: all } });
           }
           this.$refs.dlgInfo.close(); this.toast('Gespeichert.');
         } catch (e) { this.infErr = 'Speichern fehlgeschlagen. Bitte erneut versuchen.'; }

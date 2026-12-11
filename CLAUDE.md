@@ -11,7 +11,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - **Repo ist öffentlich: keine persönlichen Daten** (Plan, Laborwerte, Befunde) in Code, Tests oder Doku. Sie kommen nur per In-App-Import in die DB.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v8`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v9`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -39,6 +39,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | Abhaken `toggle`, Menge `setDose`, Bedarf `takeNeeded`/`undoNeeded`, Start `setStart` | `async toggle` |
 | Vorrat `perDay`, `stockRows`, Gruppen `stockGroups` (Nachkaufen · Reicht noch · Ohne Reichweite), `lowStock`, Einkaufsliste, Nachgefüllt | `stockRows()`, `.sk {` |
 | Verlauf je Eintrag über alle Versionen `histRows`/`chainRoot`, `cell(r, d)`, `adherence`, `streak`, `mostMissed`; Termine `followups` | `histRows(`, `followups() {` |
+| Labor-Detail `dlgLab`: Kopfzahl + Bereichsbalken + Verlauf, Einordnung `labVerdict` (Abstand zur Grenze × Ernst `LAB_INFO.s` → `SEV` Meist harmlos/Beobachten/Ärztlich klären), Erklärung `labInfo` (Katalog `LAB_INFO` je Code + eigene Texte in `settings.info.lab_info[code]`, bearbeitbar unter „Test bearbeiten“) | `LAB_INFO`, `labVerdict(` |
 | Labor `labGroups` (Bereiche), Filter-Symbol `labSt`/`labGrp` (`LAB_FILTERS`), Lupe `labQ`, `labBar` (Bereichsbalken: Min 25 %, Max 75 %, eine Grenze 50 %), `labTrend`, `labCounts`, `sparkline` (im Dialog), `saveLab` | `labGroups(` |
 | Bearbeiten `openEdit`/`saveEdit` (Versionen: `planChanged`, „Gilt ab“ `ed.from`, nie genommen `edFresh` → „Start ab“ verschiebt den Beginn, Wochenende anders `ed.we`), `deleteEdit` (beendet statt löschen), Zeitfenster `saveSlots` (Änderung ab heute), Import `runImport`, Sicherung `exportJson` | `saveEdit()` |
 | Push-Erinnerungen: Karte im Plan-Tab, `pushInit`, `pushToggle` (Abo + `microtrack_save_push_subscription`), `savePush` | `pushToggle(` |
@@ -51,7 +52,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
   - `microtrack_plan` – `product_id`, `slot` (ID aus `settings.slots`), `dose`/`dose_max`, `schedule` + `schedule_n`, `start_date` (Tag 0 bei alle n Tage), `until`, `optional`, `paused`, `conditions` (jsonb),
     `days` (1=Mo…7=So, null = alle), **Versionen** `valid_from`/`valid_to`/`prev_id`: Änderung = alte Zeile endet am Vortag, neue ab „Gilt ab“; Einnahmen ab dem Stichtag wandern mit. Nie rückwirkend ändern.
   - `microtrack_intakes` – `taken_on` (lokales Datum), `taken_at`, `amount`; Plan-Einnahme max. 1 je Tag, Bedarf mit `plan_id null`. **Trigger bucht den Vorrat** (insert/update/delete); die App spiegelt das nur lokal.
-  - `microtrack_settings` – `slots` (`id`, `label`, `time`, `time_we` Sa/So, `days`, `off`, `changes: [{ from, time, time_we, days, off }]`), `rules`, `followups` (mit `done_on`), `info`.
+  - `microtrack_settings` – `info.lab_info` (eigene Erklärungen je Laborcode: `w`, `lo`, `hi`, `m`, `s`), `slots` (`id`, `label`, `time`, `time_we` Sa/So, `days`, `off`, `changes: [{ from, time, time_we, days, off }]`), `rules`, `followups` (mit `done_on`), `info`.
   - `microtrack_lab_tests` (je `code`, `category` = Bereich) + `microtrack_lab_values` (je Datum, `value_num` oder `value_text`, `status`).
 - Push (V1.1, Migration `20261211130000_microtrack_push`): `microtrack_push_settings` (`slots_off`, `free_enabled`, `late_enabled`/`late_time`, `timezone`),
   `microtrack_push_subscriptions`; Edge Function `microtrack-push` (GET = VAPID-Key, Cron alle 5 min → `microtrack_push_claim`, Text kommt fertig vom Server).
