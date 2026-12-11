@@ -1413,7 +1413,7 @@
         <div class="ld-h" x-show="lb.test"><h4>Neuer Wert</h4></div>
         <div class="two">
           <label class="f">Datum<input type="date" x-model="lb.date" required></label>
-          <label class="f">Wert<input type="text" inputmode="decimal" x-model="lb.value" maxlength="40" required placeholder="z. B. 12,6 oder <0,10"></label>
+          <label class="f">Wert<input type="text" inputmode="decimal" x-model="lb.value" maxlength="40" required placeholder="z. B. 5,4 oder <0,10"></label>
         </div>
         <p class="msg" x-show="lbErr" x-text="lbErr" style="margin-top:12px"></p>
       </div></template>
@@ -1777,7 +1777,13 @@
       fmtDate: iso => fmt(iso, { day: '2-digit', month: '2-digit', year: '2-digit' }),
       hm: d => d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '',
       fmtNum: n => n == null || n === '' ? '' : Number(n).toLocaleString('de-DE', { maximumFractionDigits: 2 }),
-      short: s => String(s || '').replace(/^(Doppelherz|Mivolis|ESN)( system)?\s+/i, '').replace(/\s+(Tabletten|Kapseln|Mini-Tabletten)\b.*$/i, '').slice(0, 28),
+      // Kurzname: Marke aus dem Produkt (Feld brand) vorn weg, dann „system“ und Darreichungsform; gleich mit microtrack_short() in der DB
+      short(s) {
+        let x = String(s || '');
+        const b = this.products.map(p => (p.brand || '').trim()).filter(Boolean).sort((a, c) => c.length - a.length).find(b => x.toLowerCase().startsWith(b.toLowerCase() + ' '));
+        if (b) x = x.slice(b.length + 1);
+        return x.replace(/^system\s+/i, '').replace(/\s+(Tabletten|Kapseln|Mini-Tabletten)\b.*$/i, '').slice(0, 28);
+      },
       headline() {
         const d = fmt(this.todayISO(), { weekday: 'long', day: 'numeric', month: 'long' });
         if (!this.plan.length) return d;
