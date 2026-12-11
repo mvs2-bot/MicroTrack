@@ -2,7 +2,7 @@
    - Eigene Dateien: erst Netz (max. 4 s), sonst gespeicherte Version → Updates kommen sofort an
    - Bibliotheken: aus dem Speicher
    - Supabase-Anfragen werden NICHT gespeichert (Gesundheitsdaten bleiben privat). */
-const P="microtrack-",V=P+"v6";
+const P="microtrack-",V=P+"v7";
 const CORE=['./','index.html','shared/ios-nav.js','manifest.json','icon.svg','icon.png','apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/favicon-32.png'];
 const EXTRA=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js","https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"];
 const CDN=/cdn\.jsdelivr\.net/;

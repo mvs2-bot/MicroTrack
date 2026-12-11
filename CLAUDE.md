@@ -11,7 +11,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - **Repo ist öffentlich: keine persönlichen Daten** (Plan, Laborwerte, Befunde) in Code, Tests oder Doku. Sie kommen nur per In-App-Import in die DB.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v6`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v7`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -37,7 +37,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | Wochenplan `planOn(d)`, `planDayGroups`, `weekDates`, `planChanges` | `planOn(` |
 | Regeln/Abstände aus `settings.rules` (`min_gap`, `before_food`) ab echter Einnahmezeit: `blocks`, `blockUntil`, `activeBlocks` | `blocks() {` |
 | Abhaken `toggle`, Menge `setDose`, Bedarf `takeNeeded`/`undoNeeded`, Start `setStart` | `async toggle` |
-| Vorrat `perDay`, `stockRows`, `lowStock`, Einkaufsliste, Nachgefüllt | `stockRows()` |
+| Vorrat `perDay`, `stockRows`, Gruppen `stockGroups` (Nachkaufen · Reicht noch · Ohne Reichweite), `lowStock`, Einkaufsliste, Nachgefüllt | `stockRows()`, `.sk {` |
 | Verlauf je Eintrag über alle Versionen `histRows`/`chainRoot`, `cell(r, d)`, `adherence`, `streak`, `mostMissed`; Termine `followups` | `histRows(`, `followups() {` |
 | Labor `labGroups` (Bereiche), Filter-Symbol `labSt`/`labGrp` (`LAB_FILTERS`), Lupe `labQ`, `labBar` (Bereichsbalken: Min 25 %, Max 75 %, eine Grenze 50 %), `labTrend`, `labCounts`, `sparkline` (im Dialog), `saveLab` | `labGroups(` |
 | Bearbeiten `openEdit`/`saveEdit` (Versionen: `planChanged`, „Gilt ab“ `ed.from`, nie genommen `edFresh` → „Start ab“ verschiebt den Beginn, Wochenende anders `ed.we`), `deleteEdit` (beendet statt löschen), Zeitfenster `saveSlots` (Änderung ab heute), Import `runImport`, Sicherung `exportJson` | `saveEdit()` |
@@ -64,7 +64,17 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Akzent Bernstein `--p1 #b5601a` (dunkel `#f2a65a`), `--p1-soft`, `--on-p1`; Status `--ok`, `--warn`, `--danger` (+ `-soft`).
 - Zeitfenster-Töne `--s-am`, `--s-meal`, `--s-pm` (+ `-soft`); `--radius 18px`, `--shadow`, `--pop`, `--scrim`, `--font` (nur Systemschrift, Optik wie QuestLog).
 - Bausteine: Kennzahl-Kacheln `.tiles .stat` (mit `.si`-Symbol), `.banner`, Ring je Zeitfenster `.mring`, iOS-Schalter (`.tog input`, `input.switch`), `.wdays` (Wochentage).
+- Schriftstufen `--fs-2xs 11.5` · `--fs-xs 12.5` · `--fs-s 13.5` · `--fs 15` · `--fs-m 16` · `--fs-h 17` px (wie TravelBase), am Handy je ~0,5–1 px größer; Eingaben fest 16 px. Neues nur mit diesen Stufen.
 - Aliasse für `ios-nav.js`: `--border`, `--accent`, `--card-hover`, `--muted`. Neue Farben immer in `:root` **und** `.dark`.
+
+## Listen & Knöpfe (Regeln aus TravelBase, zuerst im Vorrat umgesetzt; bei Überarbeitung anderer Bereiche übernehmen)
+- Gruppieren statt Endlos-Liste: je Gruppe eine `.card` mit Kopf `.grp-h` (Symbol-Kachel 28 px in Statusfarbe soft, Titel `--fs-m` 700, darunter Anzahl `--fs-xs` grau, Gruppen-Aktion rechts). Leere Gruppen ausblenden.
+- Je Eintrag eine eigene umrandete Karte `.sk` (1 px `--line`, Radius 12, Padding 8–10) mit Statusstreifen links 3 px (`ok`/`low`/`crit` → `--ok`/`--warn`/`--danger`), keine reinen Trennlinien.
+- Aufbau: Zeile 1 Name (`--fs` 600, Ellipse, antippen = bearbeiten) + Kennzahl rechts (Zahl `--fs-m` fett, Einheit `--fs-s` grau, Statusfarbe); Zeile 2 Details `--fs-xs` grau; Fortschritt 4 px.
+- Aktionen immer am selben Ort: Fußzeile `.sk-f` (Trennlinie `--sep`) – links Info `--fs-xs`, rechts Symbol-Knöpfe `.ib` (30 px, grau, kein Hintergrund) und genau eine Text-Pille `.pbtn` (30 px, `--well`, Text `--p1`). Keine großen Vollbreite-Knöpfe je Zeile.
+- Hauptaktion einer Gruppe/Seite als gefüllte Pille `.pbtn.fill` oben im Kopf (nie unten, wo die Tab-Leiste verdeckt); „+ Neu“ als `.pbtn` neben der Überschrift.
+- Touch: Knöpfe optisch klein lassen, Tippfläche per `::after` auf ≥ 44 px erweitern (wie TravelBase); Hover nur bei feinem Zeiger.
+- Schmale Spalten per Container-Abfrage (`.c-stock { container-type: inline-size }`, ≤ 345 px): erst Doppeltes weglassen (Stift, Symbol in der Pille, Text der Kopf-Pille), nie Text in mehrere Zeilen quetschen; kurze Datumsformate (`12.12.`).
 
 ## Anzeigearten (Handy · Tablet · Desktop)
 - Verbindlich: `mvs2-bot.github.io/docs/ANZEIGEARTEN.md`. Handy < 768 px: Tabs + schwebende Tab-Leiste (Heute, Vorrat, Verlauf, Labor, Profil), Dialoge als Blatt.
