@@ -246,6 +246,22 @@
     .search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow); color: var(--mute); }
     .search input { flex: 1; min-width: 0; border: 0; background: none; font-size: 16px; color: var(--ink); outline: none; padding: 8px 0; }
     .search .ic { width: 17px; height: 17px; }
+    /* Labor: Kopf mit Filter- und Such-Symbol */
+    .ltools { display: flex; align-items: center; gap: 6px; }
+    .ibtn { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+    .ibtn svg { width: 18px; height: 18px; }
+    .ibtn[aria-pressed="true"] { background: var(--p1-soft); color: var(--p1); }
+    .ibtn .badge { position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--p1); color: var(--on-p1); font-size: 10px; font-weight: 700; line-height: 16px; }
+    .fwrap { position: relative; }
+    .fpop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 300px; max-width: calc(100vw - 32px); padding: 12px; border-radius: 14px; box-shadow: var(--pop); background: var(--card); display: grid; gap: 12px; }
+    .fpop h4 { font-size: 12px; font-weight: 600; color: var(--mute); margin: 0 2px 6px; }
+    .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fchips button { border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; font-size: 13px; font-weight: 500; background: var(--well); color: var(--text); }
+    .fchips button[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); font-weight: 600; }
+    .factive { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 4px; }
+    .factive .chip button { border: 0; background: none; color: inherit; padding: 0; display: inline-grid; place-items: center; }
+    .factive .chip svg { width: 12px; height: 12px; }
+    .stat[aria-pressed="true"] { box-shadow: var(--shadow), inset 0 0 0 2px currentColor; }
     .lab svg { width: 100%; height: 56px; display: block; }
     .lab svg { width: 100%; height: 56px; display: block; }
     .lab .band { fill: var(--ok-soft); }
@@ -427,6 +443,7 @@
     @media (pointer: coarse) {
       .icon-btn { width: 44px; height: 44px; }
       .btn, .btn.small, .seg button, .seg.small button { min-height: 44px; }
+      .ibtn { width: 44px; height: 44px; } .fchips button { min-height: 44px; }
       .wdays button { width: 36px; height: 36px; }
       .wdays.big button { height: 44px; }
       .daypick button { min-height: 48px; }
@@ -491,6 +508,7 @@
     out:     svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),
     person:  svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
     edit:    svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    filter:  svg('<path d="M4 6h16M7 12h10M10 18h4"/>'),
     search:  svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
     flame:   svg('<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6z"/>'),
     drop:    svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),
@@ -527,6 +545,7 @@
     { id: 'daily', label: 'Täglich' }, { id: 'every_n_days', label: 'Alle n Tage' },
     { id: 'times_per_week', label: 'n-mal pro Woche' }, { id: 'as_needed', label: 'Bei Bedarf' },
   ];
+  const LAB_FILTERS = [['all', 'Alle'], ['bad', 'Auffällig + grenzwertig'], ['danger', 'Auffällig'], ['warn', 'Grenzwertig'], ['ok', 'Im Bereich'], ['none', 'Ohne Bewertung']];
   const LAB_STATUS = {
     ok: ['im Bereich', 'ok'], low: ['zu niedrig', 'danger'], high: ['zu hoch', 'danger'], borderline: ['grenzwertig', 'warn'],
     slightly_low: ['leicht niedrig', 'warn'], slightly_high: ['leicht erhöht', 'warn'], abnormal: ['auffällig', 'danger'], info: ['Info', ''],
@@ -792,21 +811,39 @@
     <!-- ===================== Labor ===================== -->
     <div class="cols labsv" x-show="tab === 'labs' && products.length">
       <section class="stack">
-        <div class="col-title"><h2>Laborwerte</h2><button class="link" type="button" @click="openLab(null)">+ Wert eintragen</button></div>
+        <div class="col-title"><h2>Laborwerte</h2>
+          <div class="ltools">
+            <button class="link" type="button" @click="openLab(null)">+ Wert</button>
+            <button class="ibtn" type="button" x-show="labTests.length" :aria-pressed="labSOpen || !!labQ" @click="labSOpen = !labSOpen; if (labSOpen) $nextTick(() => $refs.labQ.focus()); else labQ = ''" aria-label="Suchen"><span x-html="IC.search"></span></button>
+            <div class="fwrap" x-show="labTests.length" @click.outside="labFOpen = false" @keydown.escape.window="labFOpen = false">
+              <button class="ibtn" type="button" :aria-pressed="labFOpen || labFilterN() > 0" :aria-expanded="labFOpen" @click="labFOpen = !labFOpen" aria-label="Filtern"><span x-html="IC.filter"></span><span class="badge" x-show="labFilterN()" x-text="labFilterN()"></span></button>
+              <div class="fpop" x-show="labFOpen" x-cloak x-transition.opacity.duration.150ms>
+                <div><h4>Status</h4><div class="fchips">
+                  <template x-for="o in LAB_FILTERS" :key="o[0]"><button type="button" :aria-pressed="labSt === o[0]" @click="labSt = o[0]" x-text="o[1] + ' (' + labStN(o[0]) + ')'"></button></template>
+                </div></div>
+                <div><h4>Bereich</h4><div class="fchips">
+                  <button type="button" :aria-pressed="!labGrp" @click="labGrp = ''">Alle</button>
+                  <template x-for="g in labGroupNames()" :key="g"><button type="button" :aria-pressed="labGrp === g" @click="labGrp = labGrp === g ? '' : g" x-text="g"></button></template>
+                </div></div>
+                <div style="display:flex;justify-content:space-between"><button class="link" type="button" @click="labSt = 'all'; labGrp = ''">Zurücksetzen</button><button class="link" type="button" @click="labFOpen = false">Fertig</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
         <p class="hint" style="margin:0 4px" x-show="!labTests.length">Noch keine Laborwerte. Sie kommen mit dem Import oder per „Wert eintragen“.</p>
         <template x-if="labTests.length"><div class="stack">
           <div class="tiles four">
-            <button class="stat danger" type="button" @click="labAll = false; labQ = ''"><span class="si" x-html="IC.drop"></span><b class="num" x-text="labCounts().danger"></b><span>auffällig</span></button>
-            <button class="stat warn" type="button" @click="labAll = false; labQ = ''"><span class="si" x-html="IC.info"></span><b class="num" x-text="labCounts().warn"></b><span>grenzwertig</span></button>
-            <button class="stat ok" type="button" @click="labAll = true; labQ = ''"><span class="si" x-html="IC.check"></span><b class="num" x-text="labCounts().ok"></b><span>im Bereich</span></button>
+            <button class="stat danger" type="button" :aria-pressed="labSt === 'danger'" @click="labSt = labSt === 'danger' ? 'all' : 'danger'"><span class="si" x-html="IC.drop"></span><b class="num" x-text="labCounts().danger"></b><span>auffällig</span></button>
+            <button class="stat warn" type="button" :aria-pressed="labSt === 'warn'" @click="labSt = labSt === 'warn' ? 'all' : 'warn'"><span class="si" x-html="IC.info"></span><b class="num" x-text="labCounts().warn"></b><span>grenzwertig</span></button>
+            <button class="stat ok" type="button" :aria-pressed="labSt === 'ok'" @click="labSt = labSt === 'ok' ? 'all' : 'ok'"><span class="si" x-html="IC.check"></span><b class="num" x-text="labCounts().ok"></b><span>im Bereich</span></button>
             <div class="stat"><span class="si" x-html="IC.cal"></span><b class="num" x-text="labCounts().last ? fmtDate(labCounts().last) : '–'"></b><span>letzte Messung</span></div>
           </div>
-          <div class="seg" role="group" aria-label="Filter">
-            <button type="button" :aria-pressed="!labAll" @click="labAll = false" x-text="'Auffällig (' + (labCounts().danger + labCounts().warn) + ')'"></button>
-            <button type="button" :aria-pressed="labAll" @click="labAll = true" x-text="'Alle (' + labTests.length + ')'"></button>
+          <label class="search" x-show="labSOpen || labQ"><span x-html="IC.search"></span><input type="search" x-ref="labQ" x-model="labQ" placeholder="Wert suchen, z. B. Ferritin" aria-label="Laborwert suchen" @keydown.escape="labQ = ''; labSOpen = false"></label>
+          <div class="factive" x-show="labFilterN()">
+            <span class="chip p1" x-show="labSt !== 'all'"><span x-text="(LAB_FILTERS.find(o => o[0] === labSt) || [])[1]"></span><button type="button" @click="labSt = 'all'" aria-label="Status-Filter entfernen" x-html="IC.close"></button></span>
+            <span class="chip p1" x-show="labGrp"><span x-text="labGrp"></span><button type="button" @click="labGrp = ''" aria-label="Bereichs-Filter entfernen" x-html="IC.close"></button></span>
           </div>
-          <label class="search"><span x-html="IC.search"></span><input type="search" x-model="labQ" placeholder="Wert suchen, z. B. Ferritin" aria-label="Laborwert suchen"></label>
-          <p class="hint" style="margin:0 4px" x-show="!labGroups().length" x-text="labQ ? 'Nichts gefunden.' : 'Keine auffälligen Werte.'"></p>
+          <p class="hint" style="margin:0 4px" x-show="!labGroups().length" x-text="labQ || labFilterN() ? 'Nichts gefunden.' : 'Keine Werte.'"></p>
           <div class="labs">
             <template x-for="g in labGroups()" :key="g.g">
               <div class="card">
@@ -1178,7 +1215,7 @@
       view: 'loading',            // loading | auth | noaccess | app
       dark: document.documentElement.classList.contains('dark'),
       user: null,
-      IC, SCHEDULES, LAB_STATUS, WD, LAB_GROUPS, OVER: ['today', 'stock', 'hist'], daysText,
+      IC, SCHEDULES, LAB_STATUS, LAB_FILTERS, WD, LAB_GROUPS, OVER: ['today', 'stock', 'hist'], daysText,
       fromISO, addDays, fmt, isoDow,
       menuOpen: false,
       me: { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null },
@@ -1191,7 +1228,7 @@
       wide: matchMedia('(min-width: 768px)').matches,
       day: toISO(new Date()),
       histN: 14,
-      labAll: false, labQ: '',
+      labSt: 'all', labGrp: '', labQ: '', labFOpen: false, labSOpen: false,
       pday: isoDow(toISO(new Date())),   // gewählter Wochentag im Plan (Handy)
       now: Date.now(),            // für Abstands-Hinweise, läuft jede Minute weiter
       loading: false,
@@ -1791,7 +1828,12 @@
         return t.ref_text ? 'Referenz ' + t.ref_text : 'ohne Referenz';
       },
       chartable(t) { return this.valuesOf(t).some(v => v.value_num != null) && (t.ref_low != null || t.ref_high != null || this.valuesOf(t).filter(v => v.value_num != null).length > 1); },
-      labsShown() { return this.labAll ? this.labsSorted() : this.labsSorted().filter(t => !['ok', null, 'info'].includes(this.labStatus(t))); },
+      // Filter: Status (LAB_FILTERS) + Bereich + Suche
+      labStOk(t, st) { const k = this.labTone(t); return st === 'all' || (st === 'bad' ? k === 'danger' || k === 'warn' : st === 'none' ? !['danger', 'warn', 'ok'].includes(k) : k === st); },
+      labStN(st) { return this.labTests.filter(t => this.labStOk(t, st) && (!this.labGrp || labGroupOf(t) === this.labGrp)).length; },
+      labFilterN() { return (this.labSt !== 'all') + !!this.labGrp; },
+      labGroupNames() { const o = g => (LAB_GROUPS.indexOf(g) + 1) || 98; return [...new Set(this.labTests.map(labGroupOf))].sort((a, b) => o(a) - o(b) || a.localeCompare(b)); },
+      labsShown() { return this.labsSorted().filter(t => this.labStOk(t, this.labSt) && (!this.labGrp || labGroupOf(t) === this.labGrp)); },
       labTone(t) { return LAB_STATUS[this.labStatus(t)]?.[1] ?? ''; },
       labCounts() {
         const c = { danger: 0, warn: 0, ok: 0 }; for (const t of this.labTests) { const k = this.labTone(t); if (k in c) c[k]++; }
@@ -1801,7 +1843,7 @@
       // Bereiche mit den gefilterten Werten (Auffällig/Alle + Suche); Reihenfolge wie LAB_GROUPS
       labGroups() {
         const q = this.labQ.trim().toLowerCase();
-        const shown = q ? this.labsSorted().filter(t => (t.name + ' ' + t.code).toLowerCase().includes(q)) : this.labsShown();
+        const shown = this.labsShown().filter(t => !q || (t.name + ' ' + t.code).toLowerCase().includes(q));
         const all = new Map();
         for (const t of this.labTests) { const g = labGroupOf(t); if (!all.has(g)) all.set(g, []); all.get(g).push(t); }
         const order = g => (LAB_GROUPS.indexOf(g) + 1) || 98;
@@ -1811,19 +1853,18 @@
           return { g, n: tests.length, items, chip: bad ? [bad + ' auffällig', 'danger'] : warn ? [warn + ' grenzwertig', 'warn'] : ['alles ok', 'ok'] };
         }).filter(x => x.items.length);
       },
-      // Bereichsbalken: Referenz als grünes Band, Punkt = letzter Wert, Ring = Wert davor
+      // Bereichsbalken mit festen Positionen: Min bei 25 %, Max bei 75 %; nur eine Grenze → bei 50 %.
+      // Skala: zwei Grenzen → Abstand Min–Max = halbe Breite; eine Grenze g → 0 … g … 2g. Punkt = letzter Wert, Ring = Wert davor.
       labBar(t) {
         const vs = this.valuesOf(t).filter(v => v.value_num != null); if (!vs.length) return '';
         const v = +vs[vs.length - 1].value_num, pv = vs.length > 1 ? +vs[vs.length - 2].value_num : null;
-        const lo0 = t.ref_low != null ? +t.ref_low : null, hi0 = t.ref_high != null ? +t.ref_high : null;
-        if (lo0 == null && hi0 == null) return '';
-        const nums = [v, pv, lo0, hi0].filter(x => x != null);
-        let lo = lo0 == null ? 0 : Math.min(...nums), hi = Math.max(...nums);
-        if (hi0 == null) hi = Math.max(hi, lo0 * 2); if (lo0 != null && lo === lo0) lo = Math.max(0, lo0 - (hi - lo0) * .25);
-        if (hi0 != null && hi === hi0) hi = hi0 + (hi0 - lo) * .25; if (hi === lo) hi = lo + 1;
-        const pc = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)).toFixed(1);
-        const a = lo0 == null ? 0 : pc(lo0), b = hi0 == null ? 100 : pc(hi0);
-        return `<div class="rbar" aria-hidden="true"><span class="band${lo0 == null ? ' open-l' : ''}${hi0 == null ? ' open-r' : ''}" style="left:${a}%;width:${(b - a).toFixed(1)}%"></span>`
+        const lo = t.ref_low != null ? +t.ref_low : null, hi = t.ref_high != null ? +t.ref_high : null;
+        if (lo == null && hi == null) return '';
+        let pos, a, b;
+        if (lo != null && hi != null && hi > lo) { pos = x => 25 + (x - lo) / (hi - lo) * 50; a = 25; b = 75; }
+        else { const g = lo ?? hi, k = Math.abs(g) || Math.max(1, ...[v, pv].filter(x => x != null).map(Math.abs)); pos = x => 50 + (x - g) / k * 50; [a, b] = lo != null ? [50, 100] : [0, 50]; }
+        const pc = x => Math.max(2, Math.min(98, pos(x))).toFixed(1);
+        return `<div class="rbar" aria-hidden="true"><span class="band${lo == null ? ' open-l' : ''}${hi == null ? ' open-r' : ''}" style="left:${a}%;width:${b - a}%"></span>`
           + (pv != null ? `<span class="prev" style="left:${pc(pv)}%"></span>` : '') + `<span class="pt ${this.labTone(t) || 'none'}" style="left:${pc(v)}%"></span></div>`;
       },
       // Trend gegenüber dem Wert davor: ↑/↓ und ob es in Richtung Referenz geht

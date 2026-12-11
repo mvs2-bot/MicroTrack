@@ -11,7 +11,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - **Repo ist öffentlich: keine persönlichen Daten** (Plan, Laborwerte, Befunde) in Code, Tests oder Doku. Sie kommen nur per In-App-Import in die DB.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v3`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v4`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -39,7 +39,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | Abhaken `toggle`, Menge `setDose`, Bedarf `takeNeeded`/`undoNeeded`, Start `setStart` | `async toggle` |
 | Vorrat `perDay`, `stockRows`, `lowStock`, Einkaufsliste, Nachgefüllt | `stockRows()` |
 | Verlauf je Eintrag über alle Versionen `histRows`/`chainRoot`, `cell(r, d)`, `adherence`, `streak`, `mostMissed`; Termine `followups` | `histRows(`, `followups() {` |
-| Labor `labGroups` (Bereiche, Filter, Suche `labQ`), `labBar` (Bereichsbalken), `labTrend`, `labCounts`, `sparkline` (im Dialog), `saveLab` | `labGroups(` |
+| Labor `labGroups` (Bereiche), Filter-Symbol `labSt`/`labGrp` (`LAB_FILTERS`), Lupe `labQ`, `labBar` (Bereichsbalken: Min 25 %, Max 75 %, eine Grenze 50 %), `labTrend`, `labCounts`, `sparkline` (im Dialog), `saveLab` | `labGroups(` |
 | Bearbeiten `openEdit`/`saveEdit` (Versionen: `planChanged`, „Gilt ab“ `ed.from`, Wochenende anders `ed.we`), `deleteEdit` (beendet statt löschen), Zeitfenster `saveSlots` (Änderung ab heute), Import `runImport`, Sicherung `exportJson` | `saveEdit()` |
 | Push-Erinnerungen: Karte im Plan-Tab, `pushInit`, `pushToggle` (Abo + `microtrack_save_push_subscription`), `savePush` | `pushToggle(` |
 
