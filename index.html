@@ -25,12 +25,12 @@
   </script>
 
   <style>
-    /* MicroTrack – Designsprache von DailyMind / KopfschmerzTracker und dem mvs2-Dashboard:
-       Systemschrift, Überschriften in New York, weiße Karten auf Grau, Linien-Symbole. Akzent Bernstein. */
+    /* MicroTrack – Designsprache wie QuestLog und das mvs2-Dashboard:
+       nur Systemschrift (SF), kompakte weiße Karten auf Grau, Kennzahl-Kacheln, Linien-Symbole. Akzent Bernstein. */
     :root {
       --bg: #f2f2f7; --card: #fff; --well: #f2f2f7; --hover: #e9e9ef; --line: #e2e2e7; --sep: rgba(60, 60, 67, .14);
       --ink: #1c1c1e; --text: #3a3a3c; --mute: #6c6c70;
-      --p1: #b5601a; --p1-soft: #fbeee2; --on-p1: #fff;
+      --p1: #b5601a; --p1-soft: #fcefe3; --p1-line: #f0c9a5; --on-p1: #fff;
       --ok: #248a3d; --ok-soft: #e3f4e7; --warn: #b25000; --warn-soft: #fdf0dc; --danger: #d70015; --danger-soft: #ffe6e8;
       /* Zeitfenster: früh (Bernstein), Essen (Salbei), Abend (Indigo), sonst (Grau) */
       --s-am: #8a5a00; --s-am-soft: #fbf0d9; --s-meal: #2f7a55; --s-meal-soft: #e3f1e9; --s-pm: #4f4fb8; --s-pm-soft: #e9e9f9;
@@ -38,7 +38,6 @@
       --pop: 0 12px 40px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .06);
       --scrim: rgba(0, 0, 0, .35);
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-      --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
       /* Namen, die ios-nav.js erwartet */
       --border: var(--line); --accent: var(--p1); --card-hover: var(--hover); --muted: var(--mute);
       color-scheme: light;
@@ -46,7 +45,7 @@
     .dark {
       color-scheme: dark; --bg: #000; --card: #1c1c1e; --well: #2c2c2e; --hover: #3a3a3c; --line: #38383a; --sep: rgba(84, 84, 88, .55);
       --ink: #f5f5f7; --text: #d1d1d6; --mute: #98989f;
-      --p1: #f2a65a; --p1-soft: #33220f; --on-p1: #2a1503;
+      --p1: #f2a65a; --p1-soft: #33220f; --p1-line: #6b4218; --on-p1: #2a1503;
       --ok: #30d158; --ok-soft: #12301b; --warn: #ffb340; --warn-soft: #33260b; --danger: #ff6961; --danger-soft: #3a1412;
       --s-am: #ffc95c; --s-am-soft: #33280b; --s-meal: #7fd1a5; --s-meal-soft: #14291e; --s-pm: #a9a9ff; --s-pm-soft: #1d1d3a;
       --shadow: none; --pop: 0 16px 48px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .08); --scrim: rgba(0, 0, 0, .55);
@@ -64,7 +63,7 @@
     a { color: var(--p1); }
     .ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .wrap { max-width: 640px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-    h1, h2, .card h3, .gate h2, .stat b { font-family: var(--serif); letter-spacing: -.01em; }
+    h1, h2, .card h3, .gate h2, .stat b { letter-spacing: -.02em; }
     .num { font-variant-numeric: tabular-nums; }
 
     /* ---------------- Kopf ---------------- */
@@ -74,7 +73,7 @@
     .bar { display: flex; align-items: center; gap: 12px; padding-block: 12px 10px; }
     .bar .logo { width: 36px; height: 36px; flex: none; border-radius: 9px; }
     .bar .head { flex: 1; min-width: 0; }
-    h1 { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    h1 { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sub { font-size: 12px; font-weight: 500; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .acts { display: flex; gap: 8px; flex: none; align-items: center; }
     .icon-btn { position: relative; overflow: hidden; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--shadow);
@@ -117,10 +116,13 @@
     /* ---------------- Karten ---------------- */
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; min-width: 0; }
     .stack { display: grid; gap: 12px; align-content: start; min-width: 0; }
-    .card h3 { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .card h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .card h3 .ic { color: var(--p1); width: 18px; height: 18px; }
+    .card-h { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 4px; }
+    .card-h h3 { flex: 1; min-width: 0; }
     .hint { font-size: 12px; color: var(--mute); }
     .col-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin: 4px 4px 0; }
-    .col-title h2 { font-size: 20px; color: var(--ink); }
+    .col-title h2 { font-size: 20px; font-weight: 700; color: var(--ink); }
     .link { color: var(--p1); font-weight: 600; font-size: 13px; background: none; border: 0; padding: 0; text-decoration: none; }
     .empty { text-align: center; padding: 28px 16px; }
     .empty p { margin: 6px 0 14px; color: var(--mute); font-size: 13px; }
@@ -146,8 +148,16 @@
     .slot-ic.am { background: var(--s-am-soft); color: var(--s-am); }
     .slot-ic.meal { background: var(--s-meal-soft); color: var(--s-meal); }
     .slot-ic.pm { background: var(--s-pm-soft); color: var(--s-pm); }
-    .slot-h b { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); }
+    .slot-h .t { flex: 1; min-width: 0; }
+    .slot-h .t b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+    .slot-h .t small { display: block; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
     .slot-h .time { font-size: 13px; color: var(--mute); }
+    .mring { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--p1) calc(var(--v) * 1turn), var(--well) 0); }
+    .mring > span { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--card); font-size: 10px; font-weight: 700; color: var(--p1); font-variant-numeric: tabular-nums; }
+    .mring.full, .mring.full > span { background: var(--p1); color: var(--on-p1); }
+    .mring .ic { width: 15px; height: 15px; stroke-width: 2.6; }
+    .slot-off { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--card) 55%, transparent); color: var(--mute); font-size: 13px; }
+    .slot-off b { color: var(--text); font-weight: 600; }
     .marker { display: flex; align-items: center; gap: 10px; padding: 0 6px; font-size: 12px; color: var(--mute); }
     .marker::before, .marker::after { content: ""; flex: 1; height: 1px; background: var(--sep); }
     .note { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--well); font-size: 12px; color: var(--text); }
@@ -193,17 +203,50 @@
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-    .stat { background: var(--well); border-radius: 12px; padding: 10px; min-width: 0; }
-    .stat b { display: block; font-size: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stat span { font-size: 12px; color: var(--mute); }
+    .stat { display: flex; flex-direction: column; gap: 6px; background: var(--well); border-radius: var(--radius-s); padding: 10px 12px 11px; min-width: 0; text-align: left; border: 0; }
+    .stat b { display: block; font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stat span { font-size: 12px; font-weight: 500; color: var(--mute); line-height: 1.3; }
+    .stat .si { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--p1-soft); color: var(--p1); }
+    .stat .si .ic { width: 16px; height: 16px; }
+    .stat.ok .si { background: var(--ok-soft); color: var(--ok); } .stat.warn .si { background: var(--warn-soft); color: var(--warn); } .stat.danger .si { background: var(--danger-soft); color: var(--danger); }
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tiles .stat { background: var(--card); box-shadow: var(--shadow); }
+    .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .banner { display: flex; gap: 10px; align-items: flex-start; background: var(--p1-soft); color: var(--ink); border-radius: var(--radius-s); padding: 10px 12px; font-size: 13px; }
+    .banner .ic { color: var(--p1); width: 17px; height: 17px; margin-top: 1px; }
+    .banner .chips { margin-top: 6px; }
 
     /* Labor */
-    .labs { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-    .lab { display: grid; gap: 6px; padding: 14px 16px; text-align: left; border: 0; width: 100%; }
-    .lab-top { display: flex; align-items: baseline; gap: 8px; }
-    .lab-top b { flex: 1; min-width: 0; color: var(--ink); font-size: 14px; }
-    .lab-val { font-size: 20px; font-weight: 600; color: var(--ink); font-family: var(--serif); }
-    .lab-val small { font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--mute); margin-left: 3px; }
+    .labs { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .lrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 110px) 76px; gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 8px 0;
+      border: 0; border-top: 1px solid var(--sep); background: none; text-align: left; color: inherit; }
+    .lrow.first { border-top: 0; }
+    .lrow .n { min-width: 0; }
+    .lrow .n b { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .lrow .n b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lrow .n small { display: block; font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--line); }
+    .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.danger { background: var(--danger); }
+    .rbar { position: relative; height: 6px; border-radius: 3px; background: var(--well); }
+    .rbar .band { position: absolute; top: 0; bottom: 0; background: var(--ok-soft); box-shadow: inset 1.5px 0 0 var(--ok), inset -1.5px 0 0 var(--ok); }
+    .rbar .band.open-l { box-shadow: inset -1.5px 0 0 var(--ok); } .rbar .band.open-r { box-shadow: inset 1.5px 0 0 var(--ok); }
+    .dark .rbar .band { background: #1d4a2a; }
+    .rbar .pt { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--ok); border: 2px solid var(--card); }
+    .rbar .pt.warn { background: var(--warn); } .rbar .pt.danger { background: var(--danger); } .rbar .pt.none { background: var(--mute); }
+    .rbar .prev { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; border: 1.5px solid var(--mute); background: var(--card); }
+    .lval { text-align: right; font-variant-numeric: tabular-nums; min-width: 0; }
+    .lval b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lval small { display: block; font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lval .tr { font-weight: 600; } .lval .tr.good { color: var(--ok); } .lval .tr.bad { color: var(--danger); }
+    @media (max-width: 767.98px) {
+      .lrow { grid-template-columns: minmax(0, 1fr) 84px; row-gap: 6px; }
+      .lrow > div:nth-child(2) { grid-column: 1; grid-row: 2; }
+      .lrow .lval { grid-column: 2; grid-row: 1 / span 2; }
+    }
+    .search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow); color: var(--mute); }
+    .search input { flex: 1; min-width: 0; border: 0; background: none; font-size: 16px; color: var(--ink); outline: none; padding: 8px 0; }
+    .search .ic { width: 17px; height: 17px; }
+    .lab svg { width: 100%; height: 56px; display: block; }
     .lab svg { width: 100%; height: 56px; display: block; }
     .lab .band { fill: var(--ok-soft); }
     .lab .line { fill: none; stroke: var(--p1); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -223,7 +266,39 @@
     .plan-row .nm span { font-size: 12px; color: var(--mute); }
     .plan-row .ic { color: var(--mute); width: 16px; height: 16px; }
     .group-label { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: var(--mute); }
-    .slot-edit { display: grid; grid-template-columns: minmax(0, 1fr) 110px 44px; gap: 8px; align-items: center; margin-top: 8px; }
+    .slot-edit { display: grid; grid-template-columns: minmax(0, 1fr) 122px 51px; gap: 8px; align-items: center; }
+    .sedit { padding: 12px 0; border-top: 1px solid var(--sep); }
+    .sedit.first { border-top: 0; padding-top: 6px; }
+    .sedit.off .slot-edit input, .sedit.off .wdays { opacity: .5; }
+    .sedit .more { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; font-size: 12px; color: var(--mute); }
+    .sedit .more .in { width: 122px; min-height: 36px; padding: 6px 10px; font-size: 14px; }
+    .wdays { display: flex; gap: 4px; }
+    .wdays button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--well); color: var(--mute); font-size: 11px; font-weight: 600; }
+    .wdays button[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
+    .wdays.big { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .wdays.big button { width: auto; height: 40px; border-radius: 10px; font-size: 13px; }
+    .daypick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .daypick button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0 7px; border: 0; border-radius: 12px; background: var(--card); box-shadow: var(--shadow);
+      color: var(--ink); font-size: 13px; font-weight: 600; min-width: 0; }
+    .daypick button small { font-size: 10px; font-weight: 500; color: var(--mute); }
+    .daypick button[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
+    .daypick button[aria-pressed="true"] small { color: inherit; opacity: .8; }
+    .wk { display: grid; grid-template-columns: minmax(120px, 160px) repeat(7, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+    .wk .h { font-size: 12px; font-weight: 600; color: var(--mute); text-align: center; padding: 2px 0; }
+    .wk .h small { display: block; font-weight: 500; font-size: 11px; }
+    .wk .h.today { color: var(--p1); }
+    .wk .sl { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .wk .sl > div { min-width: 0; }
+    .wk .sl small { display: block; font-size: 11px; font-weight: 500; color: var(--mute); }
+    .wk .c { display: flex; flex-direction: column; gap: 4px; min-height: 50px; padding: 5px; border-radius: 10px; background: var(--well); min-width: 0; }
+    .wk .c.x { background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 7px); }
+    .wk .c.today { box-shadow: inset 0 0 0 2px var(--p1-line); }
+    .wk .c .tm { font-size: 10px; color: var(--mute); text-align: center; }
+    .pill { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; width: 100%; padding: 3px 6px; border: 0; border-radius: 6px; background: var(--card); box-shadow: var(--shadow);
+      color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.25; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+    .pill.new { background: var(--p1-soft); color: var(--p1); box-shadow: none; }
+    .pill.paused { opacity: .5; text-decoration: line-through; }
+    .wk-wrap { overflow-x: auto; }
 
     /* Formulare */
     .f { display: grid; gap: 4px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--mute); min-width: 0; }
@@ -231,7 +306,15 @@
     .f textarea { min-height: 70px; resize: vertical; }
     .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 14px; color: var(--ink); }
-    .tog input { width: 22px; height: 22px; accent-color: var(--p1); }
+    .tog input[type="checkbox"], input.switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 16px;
+      background: var(--line); transition: background .2s; cursor: pointer; }
+    .tog input[type="checkbox"]::after, input.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transition: transform .2s; }
+    .tog input[type="checkbox"]:checked, input.switch:checked { background: var(--ok); }
+    .tog input[type="checkbox"]:checked::after, input.switch:checked::after { transform: translateX(20px); }
+    .tog input:disabled { opacity: .5; }
+    .tog > span:first-child { min-width: 0; }
+    .tog small { display: block; font-size: 12px; color: var(--mute); }
     .tog .in.tm { width: 120px; height: auto; }
 
     /* Knöpfe */
@@ -254,7 +337,7 @@
     dialog[open] { animation: fade .15s ease-out both; }
     .dlg { display: flex; flex-direction: column; max-height: 90dvh; }
     .dlg-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--sep); }
-    .dlg-h h3 { flex: 1; font-family: var(--serif); font-size: 18px; color: var(--ink); }
+    .dlg-h h3 { flex: 1; font-size: 17px; font-weight: 600; color: var(--ink); }
     .dlg-b { padding: 4px 16px 16px; overflow: auto; overscroll-behavior: contain; }
     .dlg-f { display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sep); }
     .dlg-f .btn { flex: 1; min-height: 44px; }
@@ -322,7 +405,8 @@
       .cols.over { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
       .cols.over > .c-hist { grid-column: 1 / -1; }
       .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cols.plan { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+      .cols.plan { grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .toast { bottom: 24px; }
     }
     @media (min-width: 1024px) {
@@ -332,9 +416,9 @@
       .cols.over { grid-template-columns: minmax(360px, 1.1fr) minmax(300px, .9fr) minmax(360px, 1.2fr); gap: 20px; }
       .cols.over > .c-hist { grid-column: auto; }
       .cols.labsv { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); align-items: start; }
-      .labs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+      .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card { padding: 18px 20px; }
-      .cols.plan { max-width: 1100px; }
+      .cols.plan { grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); }
     }
     @media (min-width: 1600px) {
       body { font-size: 15px; }
@@ -343,6 +427,9 @@
     @media (pointer: coarse) {
       .icon-btn { width: 44px; height: 44px; }
       .btn, .btn.small, .seg button, .seg.small button { min-height: 44px; }
+      .wdays button { width: 36px; height: 36px; }
+      .wdays.big button { height: 44px; }
+      .daypick button { min-height: 48px; }
       .dose button { min-width: 44px; }
       .link { position: relative; }
       .link::after { content: ""; position: absolute; inset: -12px -8px; }
@@ -353,7 +440,8 @@
       .link:hover { text-decoration: underline; text-underline-offset: 3px; }
       .btn:hover { filter: brightness(1.06); }
       .chk:hover i { border-color: var(--p1); }
-      .plan-row:hover, .lab:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
+      .plan-row:hover, .lrow:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
+      .pill:hover { filter: brightness(.96); }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .spin { animation: spin 1.6s linear infinite !important; } }
     @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -403,6 +491,32 @@
     out:     svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),
     person:  svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
     edit:    svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    search:  svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
+    flame:   svg('<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6z"/>'),
+    drop:    svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),
+    hist:    svg('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 8v4l3 2"/>'),
+    dumbbell:svg('<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'),
+    grid:    svg('<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17M15 3.5v17"/>'),
+  };
+  // Laborbereiche: Zuordnung über den Laborcode (allgemeine Kürzel, keine persönlichen Daten); eigener Bereich je Test geht vor
+  const LAB_GROUPS = ['Eisen & Blutbild', 'Vitamine', 'Schilddrüse', 'Stoffwechsel', 'Leber & Niere', 'Fette', 'Entzündung & Immunsystem', 'Sonstiges'];
+  const LAB_CODES = {
+    'Eisen & Blutbild': ['FERRIT', 'FE', 'TRANSF', 'TSAT', 'HB', 'HK', 'ERY', 'MCV', 'MCH', 'MCHC', 'HBE', 'RDW', 'LEUKO', 'THRO', 'NEUTR', 'LYMPHO', 'MONOZ', 'EOSIN', 'BASO', 'RETI'],
+    'Vitamine': ['VD325O', 'VITD', 'VITB12', 'HOLOTC', 'FOLSRE', 'FOLS', 'VITB6', 'VITB1', 'VITA', 'VITE'],
+    'Schilddrüse': ['TSH-0', 'TSH', 'FT3', 'FT4', 'TPO', 'TAK'],
+    'Stoffwechsel': ['HB-A1', 'HBA1C', 'GLUK', 'INSUL', 'CK-NAC', 'CK', 'LDH', 'ZINK', 'MG', 'SELEN'],
+    'Leber & Niere': ['KREA', 'MDRD', 'EGFR', 'HS', 'HST', 'KALI', 'NA', 'CAGES', 'CA', 'GOT', 'GPT', 'GGT', 'AP', 'LIP', 'BILI', 'GESE', 'EALBUM', 'A1-GL', 'A2-GL', 'B-GL', 'G-GL'],
+    'Fette': ['CHOL', 'HDL', 'LDL', 'NONHDL', 'TRI', 'LPA'],
+    'Entzündung & Immunsystem': ['CRP', 'BSG-1', 'BSG', 'ANAK', 'CCPA', 'RF', 'LYME-G', 'LYME-M', 'LYMWBG', 'LYMWBM', 'RV_HRV'],
+  };
+  const labGroupOf = t => t.category || Object.keys(LAB_CODES).find(g => LAB_CODES[g].includes(String(t.code || '').toUpperCase())) || 'Sonstiges';
+  const WD_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const isoDow = iso => (fromISO(iso).getDay() + 6) % 7 + 1;   // 1 = Mo … 7 = So
+  // Wochentage als Text: [1..5] → „Mo–Fr“, [2,4,6] → „Di, Do, Sa“
+  const daysText = ds => {
+    const d = [...new Set(ds || [])].sort(); if (!d.length || d.length === 7) return 'täglich';
+    const runs = []; for (const x of d) { const r = runs[runs.length - 1]; if (r && r[1] === x - 1) r[1] = x; else runs.push([x, x]); }
+    return runs.map(([a, b]) => a === b ? WD_SHORT[a - 1] : b === a + 1 ? WD_SHORT[a - 1] + ', ' + WD_SHORT[b - 1] : WD_SHORT[a - 1] + '–' + WD_SHORT[b - 1]).join(', ');
   };
   // Standard-Zeitfenster (wie in der DB); eigene kommen aus microtrack_settings.slots oder dem Import
   const DEFAULT_SLOTS = [
@@ -534,11 +648,17 @@
           </div>
         </div>
 
-        <div class="card prog">
-          <div class="ring" :style="'background: conic-gradient(var(--p1) ' + (prog().total ? prog().done / prog().total : 0) + 'turn, var(--well) 0)'"><b class="num" x-text="prog().done + '/' + prog().total"></b></div>
-          <div style="min-width:0">
-            <div class="t" x-text="progText()"></div>
-            <div class="chips">
+        <div class="tiles">
+          <div class="stat" :class="prog().total && prog().done === prog().total && 'ok'"><span class="si" x-html="prog().total && prog().done === prog().total ? IC.check : IC.pill"></span>
+            <b class="num" x-text="prog().done + '/' + prog().total"></b><span x-text="day === todayISO() ? 'heute genommen' : 'genommen'"></span></div>
+          <div class="stat ok"><span class="si" x-html="IC.flame"></span><b class="num" x-text="streak() + (streak() === 1 ? ' Tag' : ' Tage')"></b><span>alles genommen</span></div>
+          <button class="stat" type="button" :class="lowStock().length && 'warn'" @click="tab = wide ? 'today' : 'stock'"><span class="si" x-html="IC.box"></span>
+            <b class="num" x-text="lowStock().length"></b><span>nachkaufen</span></button>
+        </div>
+        <div class="banner" x-show="prog().total || activeBlocks().length">
+          <span x-html="IC.info"></span>
+          <div style="min-width:0"><b x-text="progText()"></b>
+            <div class="chips" x-show="activeBlocks().length || lowStock().length">
               <template x-for="b in activeBlocks()" :key="b.key"><span class="chip warn" x-text="b.text"></span></template>
               <template x-for="s in lowStock().slice(0, 3)" :key="s.p.id"><span class="chip" :class="s.days <= 2 ? 'danger' : 'warn'" x-text="short(s.p.name) + ': noch ' + s.days + (s.days === 1 ? ' Tag' : ' Tage')"></span></template>
             </div>
@@ -560,7 +680,9 @@
             <div class="card" x-show="g.items.length">
               <div class="slot-h">
                 <div class="slot-ic" :class="slotTone(g.slot)" x-html="slotIcon(g.slot)"></div>
-                <b x-text="g.slot.label"></b><span class="time num" x-text="g.slot.time || ''"></span>
+                <div class="t"><b x-text="g.slot.label"></b><small x-text="g.slot.time || 'ohne feste Uhrzeit'"></small></div>
+                <span class="mring" x-show="gProg(g).total" :class="gProg(g).done === gProg(g).total && 'full'" :style="'--v:' + (gProg(g).total ? gProg(g).done / gProg(g).total : 0)"
+                  :aria-label="gProg(g).done + ' von ' + gProg(g).total + ' genommen'"><span x-html="gProg(g).done === gProg(g).total ? IC.check : gProg(g).done + '/' + gProg(g).total"></span></span>
               </div>
               <template x-for="p in g.items" :key="p.id">
                 <div class="row" :class="taken(p) && 'done'">
@@ -580,6 +702,11 @@
               <template x-for="n in slotNotes(g)" :key="n"><div class="note"><span x-html="IC.info"></span><span x-text="n"></span></div></template>
             </div>
           </div>
+        </template>
+
+        <!-- Fenster heute aus -->
+        <template x-for="o in offSlots()" :key="o.s.id">
+          <div class="slot-off"><div class="slot-ic" :class="slotTone(o.s)" x-html="slotIcon(o.s)"></div><div><b x-text="o.s.label"></b> · <span x-text="o.text"></span></div></div>
         </template>
 
         <!-- Bei Bedarf -->
@@ -640,10 +767,10 @@
           <div class="hgrid" :style="'grid-template-columns: minmax(70px, 112px) repeat(' + histDays().length + ', minmax(0, 1fr))'">
             <span></span>
             <template x-for="d in histDays()" :key="'h' + d"><span class="d" x-text="histN === 14 ? WD[(fromISO(d).getDay() + 6) % 7] : (fromISO(d).getDate() % 5 === 0 ? fromISO(d).getDate() : '')"></span></template>
-            <template x-for="p in histPlans()" :key="p.id">
+            <template x-for="r in histRows()" :key="r.id">
               <div style="display:contents">
-                <span class="lb" x-text="short(prodName(p))" :title="prodName(p)"></span>
-                <template x-for="d in histDays()" :key="p.id + d"><i :class="cell(p, d)" :title="shortDate(d)"></i></template>
+                <span class="lb" x-text="short(r.label)" :title="r.label"></span>
+                <template x-for="d in histDays()" :key="r.id + d"><i :class="cell(r, d)" :title="shortDate(d)"></i></template>
               </div>
             </template>
           </div>
@@ -666,33 +793,46 @@
     <div class="cols labsv" x-show="tab === 'labs' && products.length">
       <section class="stack">
         <div class="col-title"><h2>Laborwerte</h2><button class="link" type="button" @click="openLab(null)">+ Wert eintragen</button></div>
-        <div class="seg" style="max-width:360px" x-show="labTests.length" role="group" aria-label="Filter">
-          <button type="button" :aria-pressed="!labAll" @click="labAll = false" x-text="'Auffällig (' + labsSorted().filter(t => !['ok', null, 'info'].includes(labStatus(t))).length + ')'"></button>
-          <button type="button" :aria-pressed="labAll" @click="labAll = true" x-text="'Alle (' + labTests.length + ')'"></button>
-        </div>
         <p class="hint" style="margin:0 4px" x-show="!labTests.length">Noch keine Laborwerte. Sie kommen mit dem Import oder per „Wert eintragen“.</p>
-        <div class="labs">
-          <template x-for="t in labsShown()" :key="t.id">
-            <button class="card lab" type="button" @click="openLab(t)">
-              <div class="lab-top"><b x-text="t.name"></b><span class="chip" :class="LAB_STATUS[labStatus(t)]?.[1]" x-text="LAB_STATUS[labStatus(t)]?.[0] || ''"></span></div>
-              <div class="lab-val"><span x-text="latestText(t)"></span><small x-text="t.unit || ''"></small></div>
-              <div class="hint" x-text="refText(t) + (latest(t) ? ' · ' + shortDate(latest(t).measured_on) + ' ' + fromISO(latest(t).measured_on).getFullYear() : '')"></div>
-              <template x-if="chartable(t)"><div x-html="sparkline(t)"></div></template>
-              <div class="hint" x-show="t.note" x-text="t.note"></div>
-            </button>
-          </template>
-        </div>
+        <template x-if="labTests.length"><div class="stack">
+          <div class="tiles four">
+            <button class="stat danger" type="button" @click="labAll = false; labQ = ''"><span class="si" x-html="IC.drop"></span><b class="num" x-text="labCounts().danger"></b><span>auffällig</span></button>
+            <button class="stat warn" type="button" @click="labAll = false; labQ = ''"><span class="si" x-html="IC.info"></span><b class="num" x-text="labCounts().warn"></b><span>grenzwertig</span></button>
+            <button class="stat ok" type="button" @click="labAll = true; labQ = ''"><span class="si" x-html="IC.check"></span><b class="num" x-text="labCounts().ok"></b><span>im Bereich</span></button>
+            <div class="stat"><span class="si" x-html="IC.cal"></span><b class="num" x-text="labCounts().last ? fmtDate(labCounts().last) : '–'"></b><span>letzte Messung</span></div>
+          </div>
+          <div class="seg" role="group" aria-label="Filter">
+            <button type="button" :aria-pressed="!labAll" @click="labAll = false" x-text="'Auffällig (' + (labCounts().danger + labCounts().warn) + ')'"></button>
+            <button type="button" :aria-pressed="labAll" @click="labAll = true" x-text="'Alle (' + labTests.length + ')'"></button>
+          </div>
+          <label class="search"><span x-html="IC.search"></span><input type="search" x-model="labQ" placeholder="Wert suchen, z. B. Ferritin" aria-label="Laborwert suchen"></label>
+          <p class="hint" style="margin:0 4px" x-show="!labGroups().length" x-text="labQ ? 'Nichts gefunden.' : 'Keine auffälligen Werte.'"></p>
+          <div class="labs">
+            <template x-for="g in labGroups()" :key="g.g">
+              <div class="card">
+                <div class="card-h"><h3 x-text="g.g"></h3><span class="chip" x-text="g.n"></span><span class="chip" :class="g.chip[1]" x-text="g.chip[0]"></span></div>
+                <template x-for="(t, i) in g.items" :key="t.id">
+                  <button class="lrow" :class="i === 0 && 'first'" type="button" @click="openLab(t)" :aria-label="t.name + ': ' + latestText(t) + ' ' + (t.unit || '') + ', ' + (LAB_STATUS[labStatus(t)]?.[0] || '')">
+                    <div class="n"><b><i class="dot" :class="labTone(t)"></i><span x-text="t.name"></span></b><small x-text="labSub(t)"></small></div>
+                    <div x-html="labBar(t)"></div>
+                    <div class="lval"><b x-text="latestText(t)"></b><small><span x-text="t.unit || ''"></span><template x-if="labTrend(t)"><span> · <span class="tr" :class="labTrend(t).cls" x-text="labTrend(t).text"></span></span></template></small></div>
+                  </button>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div></template>
       </section>
       <aside class="stack">
         <div class="col-title"><h2>Wichtig</h2></div>
         <div class="card" x-show="(settings.info.findings || []).length">
-          <h3 style="margin-bottom:4px">Kernbefunde</h3>
+          <div class="card-h"><h3>Kernbefunde</h3></div>
           <template x-for="f in settings.info.findings || []" :key="f.priority + f.topic">
             <div class="finding"><span class="n" x-text="f.priority"></span><div><b style="color:var(--ink)" x-text="f.topic"></b><div class="hint" x-text="f.text"></div></div></div>
           </template>
         </div>
         <div class="card">
-          <h3 style="margin-bottom:8px">Kontrolltermine</h3>
+          <div class="card-h"><h3><span x-html="IC.cal"></span>Kontrolltermine</h3></div>
           <p class="hint" x-show="!followups().length">Keine Termine geplant.</p>
           <template x-for="f in followups()" :key="f.i">
             <div class="row" :class="f.done && 'done'">
@@ -714,47 +854,107 @@
     <!-- ===================== Plan (Einstellungen) ===================== -->
     <div class="cols plan" x-show="tab === 'plan'">
       <section class="stack">
-        <div class="col-title"><h2>Plan</h2><button class="link" type="button" @click="openEdit(null)">+ Supplement</button></div>
-        <div class="card">
-          <p class="hint" x-show="!plan.length">Noch nichts geplant.</p>
-          <template x-for="g in planGroups()" :key="g.label">
-            <div>
-              <div class="group-label" x-text="g.label"></div>
-              <template x-for="(p, i) in g.items" :key="p.id">
-                <button class="plan-row" :class="i === 0 && 'first'" type="button" @click="openEdit(p)">
-                  <div class="nm"><b x-text="prodName(p) + (p.paused ? ' (pausiert)' : '')"></b><span x-text="planSub(p)"></span></div>
-                  <span x-html="IC.right"></span>
-                </button>
-              </template>
-            </div>
+        <div class="col-title"><h2>Wochenplan</h2><button class="link" type="button" @click="openEdit(null)">+ Supplement</button></div>
+        <p class="hint" style="margin:0 4px" x-show="!plan.length">Noch nichts geplant.</p>
+
+        <!-- Handy: Wochentag wählen, darunter der Plan dieses Tages -->
+        <template x-if="!wide && plan.length"><div class="stack">
+          <div class="daypick" role="group" aria-label="Wochentag">
+            <template x-for="w in [1, 2, 3, 4, 5, 6, 7]" :key="w">
+              <button type="button" :aria-pressed="pday === w" @click="pday = w"><span x-text="WD[w - 1]"></span><small x-text="planOn(dateForDow(w)).filter(p => !p.paused).length + ' Einn.'"></small></button>
+            </template>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3><span x-html="IC.cal"></span><span x-text="'Plan am ' + fmt(dateForDow(pday), { weekday: 'long' }) + (dateForDow(pday) === todayISO() ? ' (heute)' : ', ' + shortDate(dateForDow(pday)))"></span></h3></div>
+            <template x-for="g in planDayGroups(dateForDow(pday))" :key="g.s.id">
+              <div>
+                <div class="group-label" x-text="g.s.label + (g.s.on ? (g.s.time ? ' · ' + g.s.time : '') : ' · an diesem Tag aus')"></div>
+                <template x-for="(p, i) in g.items" :key="p.id">
+                  <button class="plan-row" :class="i === 0 && 'first'" type="button" @click="openEdit(p)">
+                    <div class="nm"><b x-text="prodName(p)"></b><span x-text="planSub(p)"></span></div>
+                    <span x-html="IC.right"></span>
+                  </button>
+                </template>
+              </div>
+            </template>
+            <p class="hint" x-show="!planDayGroups(dateForDow(pday)).length">An diesem Tag ist nichts geplant.</p>
+          </div>
+        </div></template>
+
+        <!-- Ab 768 px: Wochenraster Zeitfenster × Wochentage (nächste 7 Tage ab heute) -->
+        <template x-if="wide && plan.length"><div class="card">
+          <div class="card-h"><h3><span x-html="IC.grid"></span>Diese Woche</h3><span class="hint">Eintrag antippen zum Ändern · schraffiert = Fenster aus</span></div>
+          <div class="wk-wrap"><div class="wk">
+            <span></span>
+            <template x-for="d in weekDates()" :key="'h' + d"><span class="h" :class="d === todayISO() && 'today'"><span x-text="WD[isoDow(d) - 1]"></span><small x-text="d === todayISO() ? 'heute' : shortDate(d)"></small></span></template>
+            <template x-for="s in allSlots()" :key="s.id">
+              <div style="display:contents">
+                <div class="sl"><div class="slot-ic" :class="slotTone(s)" x-html="slotIcon(s)"></div><div><span x-text="s.label"></span><small x-text="s.off ? 'aus' : slotTimesText(s)"></small></div></div>
+                <template x-for="d in weekDates()" :key="s.id + d">
+                  <div class="c" :class="[!allSlots(d).find(x => x.id === s.id)?.on && 'x', d === todayISO() && 'today']">
+                    <template x-for="p in planOn(d).filter(p => p.slot === s.id)" :key="p.id + d">
+                      <button class="pill" type="button" :class="[p.valid_from > todayISO() && 'new', p.paused && 'paused']" @click="openEdit(p)" :title="prodName(p) + ' – ' + planSub(p)" x-text="pillName(p)"></button>
+                    </template>
+                    <span class="tm" x-show="allSlots(d).find(x => x.id === s.id)?.on && allSlots(d).find(x => x.id === s.id)?.time !== s.baseTime" x-text="allSlots(d).find(x => x.id === s.id)?.time"></span>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div></div>
+        </div></template>
+
+        <div class="card" x-show="neededPlans().length">
+          <div class="card-h"><h3><span x-html="IC.bolt"></span>Bei Bedarf</h3></div>
+          <template x-for="(p, i) in neededPlans()" :key="p.id">
+            <button class="plan-row" :class="i === 0 && 'first'" type="button" @click="openEdit(p)">
+              <div class="nm"><b x-text="prodName(p)"></b><span x-text="planSub(p)"></span></div><span x-html="IC.right"></span>
+            </button>
+          </template>
+        </div>
+
+        <div class="card" x-show="planChanges().length">
+          <div class="card-h"><h3><span x-html="IC.hist"></span>Planänderungen</h3></div>
+          <p class="hint" style="margin-bottom:4px">Änderungen gelten ab ihrem Datum. Ältere Tage bleiben so, wie sie damals geplant waren.</p>
+          <template x-for="(c, i) in planChanges()" :key="c.k">
+            <div class="row" :class="i === 0 && 'first'"><div class="nm"><b x-text="c.title"></b><span x-text="c.text"></span></div><span class="chip" :class="c.future && 'p1'" x-text="c.future ? 'geplant' : 'aktiv'"></span></div>
           </template>
         </div>
       </section>
       <aside class="stack">
         <div class="col-title"><h2>Einstellungen</h2></div>
         <div class="card">
-          <h3>Zeitfenster</h3>
-          <p class="hint">Reihenfolge nach Uhrzeit. Ohne Uhrzeit (z. B. Training) erscheint das Fenster am Ende.</p>
-          <template x-for="(s, i) in slotDraft" :key="i">
-            <div class="slot-edit">
-              <input class="in" type="text" x-model="s.label" maxlength="40" :aria-label="'Name Zeitfenster ' + (i + 1)">
-              <input class="in" type="time" x-model="s.time" :aria-label="'Uhrzeit ' + s.label">
-              <button class="icon-btn" type="button" @click="slotDraft.splice(i, 1)" :disabled="plan.some(p => p.slot === s.id)" :title="plan.some(p => p.slot === s.id) ? 'Wird im Plan verwendet' : 'Entfernen'" aria-label="Zeitfenster entfernen" x-html="IC.close"></button>
+          <div class="card-h"><h3><span x-html="IC.cal"></span>Zeitfenster</h3></div>
+          <p class="hint" style="margin-bottom:4px">Tage antippen = Fenster an diesem Tag an/aus. Schalter = Fenster ganz aus (z. B. Training). Änderungen gelten ab heute.</p>
+          <template x-for="(s, i) in slotDraft" :key="s.id">
+            <div class="sedit" :class="[i === 0 && 'first', !s.on && 'off']">
+              <div class="slot-edit">
+                <input class="in" type="text" x-model="s.label" maxlength="40" :aria-label="'Name Zeitfenster ' + (i + 1)">
+                <input class="in" type="time" x-model="s.time" :aria-label="'Uhrzeit ' + s.label">
+                <input class="switch" type="checkbox" x-model="s.on" :aria-label="s.label + (s.on ? ' ausschalten' : ' einschalten')">
+              </div>
+              <div class="more">
+                <div class="wdays" role="group" :aria-label="'Tage ' + s.label">
+                  <template x-for="w in [1, 2, 3, 4, 5, 6, 7]" :key="w"><button type="button" :aria-pressed="s.days.includes(w)" @click="toggleDay(s.days, w)" x-text="WD[w - 1].slice(0, 1)" :aria-label="WD[w - 1]"></button></template>
+                </div>
+                <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="switch" style="transform:scale(.75);margin:-4px" x-model="s.we" :aria-label="'Wochenende andere Uhrzeit ' + s.label">Sa–So</label>
+                <input class="in" type="time" x-show="s.we" x-model="s.time_we" :aria-label="'Uhrzeit Sa–So ' + s.label">
+                <button class="link" type="button" x-show="!slotUsed(s.id)" @click="slotDraft.splice(i, 1)">Entfernen</button>
+              </div>
             </div>
           </template>
           <div class="btn-row">
-            <button class="btn ghost" type="button" @click="slotDraft.push({ id: 's' + Date.now().toString(36), label: 'Neues Fenster', time: '12:00' })"><span x-html="IC.plus"></span>Fenster</button>
+            <button class="btn ghost" type="button" @click="slotDraft.push({ id: 's' + Date.now().toString(36), label: 'Neues Fenster', time: '12:00', time_we: '', we: false, days: [1, 2, 3, 4, 5, 6, 7], on: true, isNew: true })"><span x-html="IC.plus"></span>Fenster</button>
             <button class="btn" type="button" @click="saveSlots($el)">Speichern</button>
           </div>
         </div>
         <div class="card">
-          <h3>Erinnerungen</h3>
+          <div class="card-h"><h3><span x-html="IC.bolt"></span>Erinnerungen</h3></div>
           <p class="hint" x-text="pushHint()"></p>
           <label class="tog" x-show="push.sup">Auf diesem Gerät<input type="checkbox" :checked="push.on" :disabled="push.busy" @change="pushToggle($event.target)"></label>
           <div x-show="push.on" x-cloak>
             <div class="group-label">Zur Uhrzeit des Zeitfensters</div>
-            <template x-for="s in allSlots().filter(s => s.time)" :key="s.id">
-              <label class="tog"><span x-text="s.label + ' · ' + s.time"></span><input type="checkbox" :checked="!push.s.slots_off.includes(s.id)" @change="pushSlot(s.id, $event.target.checked)"></label>
+            <template x-for="s in allSlots().filter(s => s.baseTime && !s.off)" :key="s.id">
+              <label class="tog"><span><span x-text="s.label"></span><small x-text="slotTimesText(s) + (s.days ? ' · ' + daysText(s.days) : '')"></small></span><input type="checkbox" :checked="!push.s.slots_off.includes(s.id)" @change="pushSlot(s.id, $event.target.checked)"></label>
             </template>
             <div class="group-label">Extras</div>
             <label class="tog">Kaffee, Tee, Essen wieder frei<input type="checkbox" x-model="push.s.free_enabled" @change="savePush()"></label>
@@ -763,7 +963,7 @@
           </div>
         </div>
         <div class="card">
-          <h3>Plan importieren</h3>
+          <div class="card-h"><h3><span x-html="IC.upload"></span>Plan importieren</h3></div>
           <p class="hint">Datei <b>supplements.json</b> (Schema 1.0): Produkte, Zeitfenster, Plan, Regeln, Termine, Befunde und Laborwerte. Vorhandene Einträge werden aktualisiert, der Vorrat bleibt.</p>
           <div class="btn-row">
             <button class="btn" type="button" @click="$refs.importFile.click()"><span x-html="IC.upload"></span>Datei wählen</button>
@@ -824,10 +1024,19 @@
                 <label class="f"><span x-text="ed.schedule === 'every_n_days' ? 'Alle … Tage' : '… mal pro Woche'"></span><input type="number" min="1" :max="ed.schedule === 'times_per_week' ? 7 : 31" x-model.number="ed.schedule_n" :required="ed.schedule === 'every_n_days' || ed.schedule === 'times_per_week'"></label>
                 <div></div>
               </div>
+              <div class="f">An diesen Tagen
+                <div class="wdays big" role="group" aria-label="Wochentage">
+                  <template x-for="w in [1, 2, 3, 4, 5, 6, 7]" :key="w"><button type="button" :aria-pressed="ed.days.includes(w)" @click="toggleDay(ed.days, w)" x-text="WD[w - 1]"></button></template>
+                </div>
+              </div>
+              <label class="tog" x-show="ed.days.includes(6) || ed.days.includes(7)"><span>Am Wochenende anders<small>Sa–So als eigener Eintrag in einem anderen Zeitfenster</small></span><input type="checkbox" x-model="ed.we"></label>
+              <label class="f" x-show="ed.we">Sa–So im Zeitfenster<select x-model="ed.slot_we"><template x-for="s in allSlots(dateForDow(6))" :key="s.id"><option :value="s.id" x-text="s.label + (s.time ? ' · ' + s.time : '')" :selected="s.id === ed.slot_we"></option></template></select></label>
               <div class="two">
-                <label class="f">Start (Tag 0)<input type="date" x-model="ed.start_date"></label>
+                <label class="f" x-show="ed.schedule === 'every_n_days'">Start (Tag 0)<input type="date" x-model="ed.start_date"></label>
                 <label class="f">Bis (optional)<input type="date" x-model="ed.until"></label>
               </div>
+              <label class="f">Gilt ab<input type="date" x-model="ed.from" :min="todayISO()" required></label>
+              <div class="banner" style="margin-top:10px" x-show="edWeHint()"><span x-html="IC.hist"></span><span x-text="edWeHint()"></span></div>
               <label class="f">Hinweis zur Einnahme<textarea x-model="ed.hint" maxlength="300" placeholder="z. B. nüchtern, mit Wasser"></textarea></label>
               <label class="tog">Optional (zählt nicht als offen)<input type="checkbox" x-model="ed.optional"></label>
               <label class="tog">Pausiert<input type="checkbox" x-model="ed.paused"></label>
@@ -845,7 +1054,7 @@
           <div class="btn-row" x-show="ed.id || ed.product_id">
             <button class="btn red small" type="button" x-show="!edConfirm" @click="edConfirm = true" x-text="ed.id ? 'Aus dem Plan nehmen' : 'Produkt löschen'"></button>
             <template x-if="edConfirm"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <span class="hint" x-text="ed.id ? 'Nur diesen Planeintrag löschen? Verlauf bleibt.' : 'Produkt samt Plan und Verlauf löschen?'"></span>
+              <span class="hint" x-text="ed.id ? 'Ab ' + shortDate(ed.from) + ' aus dem Plan nehmen? Verlauf bleibt.' : 'Produkt samt Plan und Verlauf löschen?'"></span>
               <button class="btn red small" type="button" @click="deleteEdit()">Löschen</button>
               <button class="btn ghost small" type="button" @click="edConfirm = false">Abbrechen</button>
             </div></template>
@@ -853,7 +1062,7 @@
         </div>
       </template>
     </div>
-    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgEdit.close()">Abbrechen</button><button class="btn" type="submit" :disabled="busy > 0">Sichern</button></div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgEdit.close()">Abbrechen</button><button class="btn" type="submit" :disabled="busy > 0" x-text="ed && ed.withPlan && ed.id && ed.from > todayISO() ? 'Ab ' + shortDate(ed.from) + ' übernehmen' : 'Sichern'"></button></div>
   </form>
 </dialog>
 
@@ -969,8 +1178,8 @@
       view: 'loading',            // loading | auth | noaccess | app
       dark: document.documentElement.classList.contains('dark'),
       user: null,
-      IC, SCHEDULES, LAB_STATUS, WD, OVER: ['today', 'stock', 'hist'],
-      fromISO, addDays,
+      IC, SCHEDULES, LAB_STATUS, WD, LAB_GROUPS, OVER: ['today', 'stock', 'hist'], daysText,
+      fromISO, addDays, fmt, isoDow,
       menuOpen: false,
       me: { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null },
       authMode: 'login',
@@ -982,7 +1191,8 @@
       wide: matchMedia('(min-width: 768px)').matches,
       day: toISO(new Date()),
       histN: 14,
-      labAll: false,
+      labAll: false, labQ: '',
+      pday: isoDow(toISO(new Date())),   // gewählter Wochentag im Plan (Handy)
       now: Date.now(),            // für Abstands-Hinweise, läuft jede Minute weiter
       loading: false,
       busy: 0, syncErr: false, lastSync: null,
@@ -1178,7 +1388,7 @@
       },
       setSettings(d) {
         this.settings = d ? { ...emptySettings(), ...d, info: d.info || {} } : emptySettings();
-        this.slotDraft = JSON.parse(JSON.stringify(this.settings.slots || []));
+        this.slotDraft = this.slotDraftFrom(this.settings.slots);
       },
 
       // ------------------------------------------------------------
@@ -1188,6 +1398,7 @@
       show(sec) { return this.wide ? this.OVER.includes(this.tab) : this.tab === sec; },
       longDate: iso => fmt(iso, { day: 'numeric', month: 'long', year: 'numeric' }),
       shortDate: iso => fmt(iso, { day: 'numeric', month: 'short' }),
+      fmtDate: iso => fmt(iso, { day: '2-digit', month: '2-digit', year: '2-digit' }),
       hm: d => d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '',
       fmtNum: n => n == null || n === '' ? '' : Number(n).toLocaleString('de-DE', { maximumFractionDigits: 2 }),
       short: s => String(s || '').replace(/^(Doppelherz|Mivolis|ESN)( system)?\s+/i, '').replace(/\s+(Tabletten|Kapseln|Mini-Tabletten)\b.*$/i, '').slice(0, 28),
@@ -1199,13 +1410,26 @@
       prod(id) { return this.products.find(p => p.id === id); },
       prodByExt(ext) { return this.products.find(p => p.ext_id === ext); },
       prodName(p) { return this.prod(p.product_id)?.name || '?'; },
-      allSlots() {
-        const s = (this.settings.slots || []).slice();
-        return s.sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
+      // Zeitfenster an einem Tag: Grundwerte + letzte Änderung mit from <= Tag (wie microtrack_slot_at in der DB)
+      slotAt(s, d) {
+        const base = { ...s }; delete base.changes;
+        const ch = (Array.isArray(s.changes) ? s.changes : []).filter(c => c.from && c.from <= d).sort((a, b) => a.from < b.from ? -1 : 1).pop();
+        if (ch) { const c = { ...ch }; delete c.from; Object.assign(base, c); }
+        return base;
       },
-      slotLabel(id) { return this.allSlots().find(s => s.id === id)?.label || (id === 'any' ? 'Jederzeit' : id); },
-      slotTone(s) { const h = +(s.time || '').slice(0, 2); return !s.time ? '' : h < 10 ? 'am' : h < 17 ? 'meal' : 'pm'; },
-      slotIcon(s) { const h = +(s.time || '').slice(0, 2); return !s.time ? IC.bolt : h < 10 ? IC.sunrise : h < 17 ? IC.cup : IC.moon; },
+      slotOnDay(st, d) { return !st.off && (!Array.isArray(st.days) || st.days.includes(isoDow(d))); },
+      slotView(s, d) {
+        const st = this.slotAt(s, d);
+        return { ...st, raw: s, baseTime: st.time || '', time: (isoDow(d) >= 6 && st.time_we) ? st.time_we : (st.time || ''), on: this.slotOnDay(st, d) };
+      },
+      allSlots(d) {
+        d = d || this.todayISO();
+        return (this.settings.slots || []).map(s => this.slotView(s, d)).sort((a, b) => (a.baseTime || '99') < (b.baseTime || '99') ? -1 : 1);
+      },
+      slotTimesText(s) { return !s.baseTime ? 'ohne Uhrzeit' : s.baseTime + (s.time_we && s.time_we !== s.baseTime ? ' · Sa–So ' + s.time_we : ''); },
+      slotLabel(id) { return (this.settings.slots || []).find(s => s.id === id)?.label || (id === 'any' ? 'Jederzeit' : id); },
+      slotTone(s) { const h = +(s.baseTime || s.time || '').slice(0, 2); return /train|sport/i.test(s.label + s.id) ? 'am' : !(s.baseTime || s.time) ? '' : h < 10 ? 'am' : h < 17 ? 'meal' : 'pm'; },
+      slotIcon(s) { const h = +(s.baseTime || s.time || '').slice(0, 2); return /train|sport/i.test(s.label + s.id) ? IC.dumbbell : !(s.baseTime || s.time) ? IC.bolt : h < 10 ? IC.sunrise : h < 17 ? IC.cup : IC.moon; },
       condText(p) {
         const c = p.conditions || {}, out = [];
         if (c.empty_stomach) out.push('nüchtern');
@@ -1221,6 +1445,7 @@
       },
       rowSub(p) {
         const out = [this.unitText(p, this.curDose(p)), ...this.condText(p)];
+        if (p.days) out.push(daysText(p.days));
         if (p.schedule === 'times_per_week') out.push(`${this.weekCount(p, this.day)} von ${p.schedule_n} diese Woche`);
         if (p.schedule === 'every_n_days') out.push(this.schedText(p));
         if (p.optional) out.push('optional');
@@ -1228,14 +1453,40 @@
         const i = this.intakeOf(p, this.day); if (i) out.push(this.hm(new Date(i.taken_at)));
         return out.join(' · ');
       },
-      planSub(p) { return [p.dose ? this.unitText(p, p.dose) + (p.dose_max > p.dose ? '–' + this.fmtNum(p.dose_max) : '') : null, this.schedText(p), ...this.condText(p),
-        p.start_date ? 'ab ' + this.shortDate(p.start_date) : null, p.until ? 'bis ' + this.shortDate(p.until) : null].filter(Boolean).join(' · '); },
-      planGroups() {
-        const out = this.allSlots().map(s => ({ label: s.label + (s.time ? ' · ' + s.time : ''), items: this.plan.filter(p => p.slot === s.id && p.schedule !== 'as_needed') }));
-        const known = new Set(this.allSlots().map(s => s.id));
-        out.push({ label: 'Weitere', items: this.plan.filter(p => !known.has(p.slot) && p.schedule !== 'as_needed') });
-        out.push({ label: 'Bei Bedarf', items: this.plan.filter(p => p.schedule === 'as_needed') });
-        return out.filter(g => g.items.length);
+      planSub(p, noFrom) { return [p.dose ? this.unitText(p, p.dose) + (p.dose_max > p.dose ? '–' + this.fmtNum(p.dose_max) : '') : null, this.schedText(p),
+        p.days ? daysText(p.days) : null, ...this.condText(p),
+        p.schedule === 'every_n_days' && p.start_date ? 'Start ' + this.shortDate(p.start_date) : null, p.until ? 'bis ' + this.shortDate(p.until) : null,
+        !noFrom && p.valid_from > this.todayISO() ? 'ab ' + this.shortDate(p.valid_from) : null, p.paused ? 'pausiert' : null].filter(Boolean).join(' · '); },
+      // Plan an einem Datum (ohne Rhythmus): gültige Version, Wochentag, Zeitfenster an
+      planOn(d) { return this.plan.filter(p => p.schedule !== 'as_needed' && this.appliesOn(p, d)); },
+      // Nächstes Datum (ab heute) für einen Wochentag 1–7
+      dateForDow(dow) { const t = this.todayISO(); return addDays(t, (dow - isoDow(t) + 7) % 7); },
+      weekDates() { const t = this.todayISO(); return [0, 1, 2, 3, 4, 5, 6].map(n => addDays(t, n)); },
+      pillName(p) { return this.short(this.prodName(p)).replace(/\s+\d[\d.,]*\s*(mg|µg|mcg|g|I\.?E\.?)?\b.*$/i, '') || this.short(this.prodName(p)); },
+      planDayGroups(d) {
+        const items = this.planOn(d), slots = this.allSlots(d), known = new Set(slots.map(s => s.id));
+        const out = slots.map(s => ({ s, items: items.filter(p => p.slot === s.id) })).filter(g => g.items.length || !g.s.on);
+        const rest = items.filter(p => !known.has(p.slot));
+        if (rest.length) out.push({ s: { id: '_rest', label: 'Weitere', time: '', on: true }, items: rest });
+        return out;
+      },
+      neededPlans() { const t = this.todayISO(); return this.plan.filter(p => p.schedule === 'as_needed' && (!p.valid_to || p.valid_to >= t)); },
+      // Planänderungen: geplante und kürzliche Versionen, Zeitfenster-Änderungen
+      planChanges() {
+        const t = this.todayISO(), lo = addDays(t, -30), out = [];
+        for (const p of this.plan) {
+          const nm = this.short(this.prodName(p));
+          if (p.valid_from && p.valid_from >= lo && (p.prev_id || p.valid_from > t))
+            out.push({ k: 'p' + p.id, d: p.valid_from, title: nm, text: (p.valid_from > t ? 'ab ' : 'seit ') + this.shortDate(p.valid_from) + ': ' + this.slotLabel(p.slot) + ' · ' + this.planSub(p, true), future: p.valid_from > t, p });
+          if (p.valid_to && p.valid_to >= lo && !this.plan.some(x => x.prev_id === p.id))
+            out.push({ k: 'e' + p.id, d: addDays(p.valid_to, 1), title: nm, text: (p.valid_to >= t ? 'endet am ' : 'beendet am ') + this.shortDate(p.valid_to), future: p.valid_to >= t });
+        }
+        for (const s of this.settings.slots || []) for (const c of s.changes || []) if (c.from >= lo) {
+          const st = this.slotAt(s, c.from);
+          out.push({ k: 's' + s.id + c.from, d: c.from, title: s.label, text: (c.from > t ? 'ab ' : 'seit ') + this.shortDate(c.from) + ': '
+            + (st.off ? 'aus' : [daysText(st.days), st.time ? st.time + (st.time_we ? ', Sa–So ' + st.time_we : '') : 'ohne Uhrzeit'].join(' · ')), future: c.from > t });
+        }
+        return out.sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 12);
       },
 
       // ------------------------------------------------------------
@@ -1243,8 +1494,12 @@
       // ------------------------------------------------------------
       intakeOf(p, d) { return this.intakes.find(i => i.plan_id === p.id && i.taken_on === d); },
       taken(p) { return !!this.intakeOf(p, this.day); },
-      weekCount(p, d) { const w = weekStart(d), e = addDays(w, 6); return this.intakes.filter(i => i.plan_id === p.id && i.taken_on >= w && i.taken_on <= e).length; },
-      active(p, d) { return !p.paused && (!p.start_date || d >= p.start_date || p.schedule === 'every_n_days') && (!p.until || d <= p.until); },
+      // n-mal pro Woche zählt über alle Versionen desselben Produkts (wie in der DB)
+      weekCount(p, d) { const w = weekStart(d), e = addDays(w, 6); return this.intakes.filter(i => i.plan_id && i.product_id === p.product_id && i.taken_on >= w && i.taken_on <= e).length; },
+      validOn(p, d) { return (!p.valid_from || d >= p.valid_from) && (!p.valid_to || d <= p.valid_to); },
+      slotOnFor(p, d) { const s = (this.settings.slots || []).find(x => x.id === p.slot); return !s || this.slotOnDay(this.slotAt(s, d), d); },
+      appliesOn(p, d) { return this.validOn(p, d) && (!p.days || p.days.includes(isoDow(d))) && this.slotOnFor(p, d); },
+      active(p, d) { return !p.paused && this.appliesOn(p, d) && (!p.start_date || d >= p.start_date || p.schedule === 'every_n_days') && (!p.until || d <= p.until); },
       dueOn(p, d) {
         if (!this.active(p, d)) return false;
         switch (p.schedule) {
@@ -1255,19 +1510,26 @@
         }
       },
       // „Eisentag“: Plan mit Rhythmus alle n Tage
-      anchorPlan() { return this.plan.find(p => p.schedule === 'every_n_days' && p.start_date && !p.paused); },
+      anchorPlan() { const t = this.todayISO(); return this.plan.find(p => p.schedule === 'every_n_days' && p.start_date && !p.paused && this.validOn(p, t)); },
       isAnchorDay(d) { const a = this.anchorPlan(); return !!a && this.dueOn(a, d); },
       anchorLabel() { return this.short(this.prodName(this.anchorPlan())).split(' ')[0] + 'tag'; },
-      needsStart() { return this.plan.filter(p => p.schedule === 'every_n_days' && !p.start_date && !p.paused); },
+      needsStart() { const t = this.todayISO(); return this.plan.filter(p => p.schedule === 'every_n_days' && !p.start_date && !p.paused && this.validOn(p, t)); },
       groups() {
         const due = this.plan.filter(p => p.schedule !== 'as_needed' && this.dueOn(p, this.day));
-        const slots = this.allSlots(), known = new Set(slots.map(s => s.id));
-        const g = slots.map(s => ({ slot: s, items: due.filter(p => p.slot === s.id) })).filter(x => x.items.length || x.slot.time);
+        const slots = this.allSlots(this.day), known = new Set(slots.map(s => s.id));
+        const g = slots.map(s => ({ slot: s, items: due.filter(p => p.slot === s.id) })).filter(x => x.items.length || (x.slot.time && x.slot.on));
         const rest = due.filter(p => !known.has(p.slot));
         if (rest.length) g.push({ slot: { id: '_rest', label: 'Weitere', time: '' }, items: rest });
         // Leere Fenster nur als dünne Markierung zwischen zwei gefüllten anzeigen
         return g.filter((x, i) => x.items.length || (g.slice(0, i).some(y => y.items.length) && g.slice(i + 1).some(y => y.items.length)));
       },
+      // Fenster, die heute aus sind, aber Einträge haben (z. B. „Training · heute aus“)
+      offSlots() {
+        const d = this.day;
+        return this.allSlots(d).filter(s => !s.on && this.plan.some(p => p.slot === s.id && p.schedule !== 'as_needed' && !p.paused && this.validOn(p, d)))
+          .map(s => ({ s, text: s.off ? 'ausgeschaltet' : 'heute aus · nur ' + daysText(s.days) }));
+      },
+      gProg(g) { const it = g.items.filter(p => !p.optional); return { done: it.filter(p => this.taken(p)).length, total: it.length }; },
       prog() {
         const due = this.plan.filter(p => p.schedule !== 'as_needed' && !p.optional && this.dueOn(p, this.day));
         return { total: due.length, done: due.filter(p => this.taken(p)).length };
@@ -1278,7 +1540,7 @@
         if (p.done === p.total) return pre + 'Alles genommen';
         const n = p.total - p.done; return pre + `noch ${n} ${n === 1 ? 'Einnahme' : 'Einnahmen'} offen`;
       },
-      needed() { return this.plan.filter(p => p.schedule === 'as_needed' && !p.paused); },
+      needed() { return this.plan.filter(p => p.schedule === 'as_needed' && !p.paused && this.validOn(p, this.day)); },
       neededToday(p) { return this.intakes.filter(i => !i.plan_id && i.product_id === p.product_id && i.taken_on === this.day); },
       neededSub(p) {
         const t = this.neededToday(p), c = p.conditions || {};
@@ -1342,7 +1604,7 @@
       // Zeitstempel für eine Einnahme: heute jetzt, an früheren Tagen die Uhrzeit des Zeitfensters
       stampFor(p) {
         if (this.day === this.todayISO()) return new Date().toISOString();
-        const t = this.allSlots().find(s => s.id === p.slot)?.time || '12:00', [h, m] = t.split(':').map(Number);
+        const t = this.allSlots(this.day).find(s => s.id === p.slot)?.time || '12:00', [h, m] = t.split(':').map(Number);
         const d = fromISO(this.day); d.setHours(h, m); return d.toISOString();
       },
 
@@ -1403,8 +1665,8 @@
       // ------------------------------------------------------------
       perDay(prodId) {
         const t = this.todayISO();
-        return this.plan.filter(p => p.product_id === prodId && !p.paused && p.schedule !== 'as_needed' && p.dose && (!p.until || p.until >= t))
-          .reduce((s, p) => s + +p.dose * ({ daily: 1, every_n_days: 1 / (p.schedule_n || 1), times_per_week: (p.schedule_n || 1) / 7 })[p.schedule], 0);
+        return this.plan.filter(p => p.product_id === prodId && !p.paused && p.schedule !== 'as_needed' && p.dose && (!p.until || p.until >= t) && this.validOn(p, t))
+          .reduce((s, p) => s + +p.dose * (p.days ? p.days.length / 7 : 1) * ({ daily: 1, every_n_days: 1 / (p.schedule_n || 1), times_per_week: (p.schedule_n || 1) / 7 })[p.schedule], 0);
       },
       stockInfo(pr) {
         const per = this.perDay(pr.id), st = pr.stock == null ? null : Math.max(0, +pr.stock);
@@ -1439,11 +1701,25 @@
       // ------------------------------------------------------------
       histDays() { const t = this.todayISO(), out = []; for (let i = this.histN - 1; i >= 0; i--) out.push(addDays(t, -i)); return out; },
       histPlans() { return this.plan.filter(p => p.schedule !== 'as_needed'); },
-      createdOn(p) { return toISO(new Date(p.created_at)); },
-      cell(p, d) {
+      createdOn(p) { return p.valid_from || toISO(new Date(p.created_at)); },
+      chainRoot(p) { let r = p, n = 0; while (r.prev_id && n++ < 50) { const x = this.plan.find(q => q.id === r.prev_id); if (!x) break; r = x; } return r; },
+      // Eine Zeile je Eintrag über alle Versionen (Änderungen ändern den Verlauf nicht)
+      histRows() {
+        const first = this.histDays()[0], rows = new Map();
+        for (const p of this.histPlans()) {
+          if (p.valid_to && p.valid_to < first) continue;
+          const r = this.chainRoot(p), k = r.id;
+          if (!rows.has(k)) rows.set(k, { id: k, label: this.prodName(r), sort: r.sort, plans: [] });
+          rows.get(k).plans.push(p);
+        }
+        return [...rows.values()].sort((a, b) => a.sort - b.sort);
+      },
+      cell(r, d) {
         const t = this.todayISO();
-        if (this.intakeOf(p, d)) return 'y';
-        if (d > t || d < this.createdOn(p) || p.optional || p.schedule === 'times_per_week' || !this.dueOn(p, d)) return 'n';
+        const due = r.plans.filter(p => !p.optional && p.schedule !== 'times_per_week' && d >= this.createdOn(p) && this.dueOn(p, d));
+        const took = r.plans.some(p => this.intakeOf(p, d));
+        if (!due.length || d > t) return took ? 'y' : 'n';
+        if (due.every(p => this.intakeOf(p, d))) return 'y';
         return d === t ? 'o' : 'x';
       },
       adherence() {
@@ -1465,8 +1741,8 @@
       },
       mostMissed() {
         let best = null, max = 0;
-        for (const p of this.histPlans()) { const m = this.histDays().filter(d => this.cell(p, d) === 'x').length; if (m > max) { max = m; best = p; } }
-        return best ? this.short(this.prodName(best)) : null;
+        for (const r of this.histRows()) { const m = this.histDays().filter(d => this.cell(r, d) === 'x').length; if (m > max) { max = m; best = r; } }
+        return best ? this.short(best.label) : null;
       },
 
       // ------------------------------------------------------------
@@ -1516,6 +1792,50 @@
       },
       chartable(t) { return this.valuesOf(t).some(v => v.value_num != null) && (t.ref_low != null || t.ref_high != null || this.valuesOf(t).filter(v => v.value_num != null).length > 1); },
       labsShown() { return this.labAll ? this.labsSorted() : this.labsSorted().filter(t => !['ok', null, 'info'].includes(this.labStatus(t))); },
+      labTone(t) { return LAB_STATUS[this.labStatus(t)]?.[1] ?? ''; },
+      labCounts() {
+        const c = { danger: 0, warn: 0, ok: 0 }; for (const t of this.labTests) { const k = this.labTone(t); if (k in c) c[k]++; }
+        const last = this.labValues.reduce((m, v) => v.measured_on > m ? v.measured_on : m, '');
+        return { ...c, last };
+      },
+      // Bereiche mit den gefilterten Werten (Auffällig/Alle + Suche); Reihenfolge wie LAB_GROUPS
+      labGroups() {
+        const q = this.labQ.trim().toLowerCase();
+        const shown = q ? this.labsSorted().filter(t => (t.name + ' ' + t.code).toLowerCase().includes(q)) : this.labsShown();
+        const all = new Map();
+        for (const t of this.labTests) { const g = labGroupOf(t); if (!all.has(g)) all.set(g, []); all.get(g).push(t); }
+        const order = g => (LAB_GROUPS.indexOf(g) + 1) || 98;
+        return [...all.keys()].sort((a, b) => order(a) - order(b) || a.localeCompare(b)).map(g => {
+          const tests = all.get(g), items = shown.filter(t => labGroupOf(t) === g);
+          const bad = tests.filter(t => this.labTone(t) === 'danger').length, warn = tests.filter(t => this.labTone(t) === 'warn').length;
+          return { g, n: tests.length, items, chip: bad ? [bad + ' auffällig', 'danger'] : warn ? [warn + ' grenzwertig', 'warn'] : ['alles ok', 'ok'] };
+        }).filter(x => x.items.length);
+      },
+      // Bereichsbalken: Referenz als grünes Band, Punkt = letzter Wert, Ring = Wert davor
+      labBar(t) {
+        const vs = this.valuesOf(t).filter(v => v.value_num != null); if (!vs.length) return '';
+        const v = +vs[vs.length - 1].value_num, pv = vs.length > 1 ? +vs[vs.length - 2].value_num : null;
+        const lo0 = t.ref_low != null ? +t.ref_low : null, hi0 = t.ref_high != null ? +t.ref_high : null;
+        if (lo0 == null && hi0 == null) return '';
+        const nums = [v, pv, lo0, hi0].filter(x => x != null);
+        let lo = lo0 == null ? 0 : Math.min(...nums), hi = Math.max(...nums);
+        if (hi0 == null) hi = Math.max(hi, lo0 * 2); if (lo0 != null && lo === lo0) lo = Math.max(0, lo0 - (hi - lo0) * .25);
+        if (hi0 != null && hi === hi0) hi = hi0 + (hi0 - lo) * .25; if (hi === lo) hi = lo + 1;
+        const pc = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)).toFixed(1);
+        const a = lo0 == null ? 0 : pc(lo0), b = hi0 == null ? 100 : pc(hi0);
+        return `<div class="rbar" aria-hidden="true"><span class="band${lo0 == null ? ' open-l' : ''}${hi0 == null ? ' open-r' : ''}" style="left:${a}%;width:${(b - a).toFixed(1)}%"></span>`
+          + (pv != null ? `<span class="prev" style="left:${pc(pv)}%"></span>` : '') + `<span class="pt ${this.labTone(t) || 'none'}" style="left:${pc(v)}%"></span></div>`;
+      },
+      // Trend gegenüber dem Wert davor: ↑/↓ und ob es in Richtung Referenz geht
+      labTrend(t) {
+        const vs = this.valuesOf(t).filter(v => v.value_num != null); if (vs.length < 2) return null;
+        const v = +vs[vs.length - 1].value_num, pv = +vs[vs.length - 2].value_num; if (v === pv) return { text: '= ' + this.fmtNum(pv), cls: '' };
+        const lo = t.ref_low != null ? +t.ref_low : null, hi = t.ref_high != null ? +t.ref_high : null;
+        const dist = x => lo != null && x < lo ? lo - x : hi != null && x > hi ? x - hi : 0;
+        const cls = dist(v) < dist(pv) ? 'good' : dist(v) > dist(pv) ? 'bad' : '';
+        return { text: (v > pv ? '↑ ' : '↓ ') + this.fmtNum(pv), cls };
+      },
+      labSub(t) { const st = LAB_STATUS[this.labStatus(t)]?.[0]; return [st && this.labStatus(t) !== 'ok' ? st : null, this.refText(t).replace('Referenz ', 'Ref. ')].filter(Boolean).join(' · '); },
       // Kleiner Verlauf mit Referenzband (grün), Punkte = Messwerte
       sparkline(t, big) {
         const vs = this.valuesOf(t).filter(v => v.value_num != null); if (!vs.length) return '';
@@ -1567,7 +1887,10 @@
           name: pr?.name || '', brand: pr?.brand || '', unit: pr?.unit || 'Tablette', url: pr?.url || '',
           stock: pr?.stock ?? '', pack_size: pr?.pack_size ?? '', reorder_days: pr?.reorder_days ?? 7,
           slot: p?.slot || this.allSlots()[0]?.id || 'wake', dose: p?.dose ?? 1, dose_max: p?.dose_max ?? '', schedule: p?.schedule || 'daily', schedule_n: p?.schedule_n ?? 2,
-          start_date: p?.start_date || '', until: p?.until || '', optional: !!p?.optional, paused: !!p?.paused, hint: p?.conditions?.note || '' };
+          start_date: p?.start_date || '', until: p?.until || '', optional: !!p?.optional, paused: !!p?.paused, hint: p?.conditions?.note || '',
+          days: p?.days ? [...p.days] : [1, 2, 3, 4, 5, 6, 7], we: false,
+          slot_we: (this.settings.slots || []).find(x => x.id === 'breakfast') ? 'breakfast' : (p?.slot || this.allSlots()[0]?.id || 'wake'),
+          from: p?.valid_from && p.valid_from > this.todayISO() ? p.valid_from : this.todayISO() };
         this.$refs.dlgEdit.showModal();
       },
       openEditProduct(pr) {
@@ -1576,9 +1899,23 @@
         this.openEdit(null); Object.assign(this.ed, { product_id: pr.id, withPlan: false, name: pr.name, brand: pr.brand || '', unit: pr.unit, url: pr.url || '',
           stock: pr.stock ?? '', pack_size: pr.pack_size ?? '', reorder_days: pr.reorder_days });
       },
+      toggleDay(arr, d) { const i = arr.indexOf(d); if (i >= 0) { if (arr.length > 1) arr.splice(i, 1); } else { arr.push(d); arr.sort(); } },
+      // Wurde am Plan etwas geändert, das die Fälligkeit betrifft? Dann neue Version ab „Gilt ab“.
+      planChanged(old, row) {
+        const k = ['slot', 'schedule', 'schedule_n', 'dose', 'dose_max', 'start_date', 'until', 'optional', 'paused'];
+        const norm = v => v === '' || v === undefined ? null : typeof v === 'number' ? v : v;
+        return k.some(x => String(norm(old[x]) ?? '') !== String(norm(row[x]) ?? '')) || JSON.stringify(old.days || null) !== JSON.stringify(row.days || null);
+      },
+      edWeHint() {
+        const e = this.ed, old = e && this.plan.find(x => x.id === e.id); if (!old) return '';
+        const start = this.createdOn(old);
+        return e.from <= start ? '' : `Bis ${this.shortDate(addDays(e.from, -1))} zählt der alte Plan. Verlauf, Serie und Vorrat davor bleiben unverändert.`;
+      },
       async saveEdit() {
         const e = this.ed; this.edErr = '';
         const nz = v => v === '' || v == null ? null : +v;
+        const t = this.todayISO();
+        if (e.withPlan && (!e.from || e.from < t)) { this.edErr = '„Gilt ab“ darf nicht in der Vergangenheit liegen – der Verlauf bleibt so, wie er war.'; return; }
         const prodRow = { user_id: this.user.id, name: e.name.trim(), brand: e.brand.trim() || null, unit: e.unit.trim(), url: e.url.trim() || null,
           stock: nz(e.stock), pack_size: nz(e.pack_size), reorder_days: +e.reorder_days || 0 };
         try {
@@ -1588,11 +1925,41 @@
           if (e.withPlan) {
             const old = this.plan.find(x => x.id === e.id);
             const cond = { ...(old?.conditions || {}) }; if (e.hint.trim()) cond.note = e.hint.trim(); else delete cond.note;
+            let days = e.days.length === 7 ? null : [...e.days].sort();
+            let weRow = null;
+            if (e.we) {   // Wochenende anders: Sa/So als eigener Eintrag im anderen Zeitfenster
+              const wd = (days || [1, 2, 3, 4, 5, 6, 7]).filter(d => d <= 5);
+              if (!wd.length) { this.edErr = 'Für „Am Wochenende anders“ mindestens einen Tag Mo–Fr wählen.'; return; }
+              days = wd;
+            }
             const planRow = { user_id: this.user.id, product_id: pid, slot: e.slot, schedule: e.schedule,
               dose: nz(e.dose), dose_max: nz(e.dose_max), schedule_n: ['every_n_days', 'times_per_week'].includes(e.schedule) ? +e.schedule_n || 1 : null,
-              start_date: e.start_date || null, until: e.until || null, optional: e.optional, paused: e.paused, conditions: cond };
-            if (e.id) { const { data } = await this.q(this.sb.from('microtrack_plan').update(planRow).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x); }
-            else { const { data } = await this.q(this.sb.from('microtrack_plan').insert({ ...planRow, sort: this.plan.length }).select().single()); this.plan.push(data); }
+              start_date: e.start_date || null, until: e.until || null, optional: e.optional, paused: e.paused, conditions: cond, days };
+            if (e.we) weRow = { ...planRow, slot: e.slot_we, days: [6, 7] };
+            if (e.id && !this.planChanged(old, planRow) && !weRow) {
+              // nur Hinweis o. Ä.: direkt ändern
+              const { data } = await this.q(this.sb.from('microtrack_plan').update(planRow).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x);
+            } else if (e.id && e.from <= this.createdOn(old)) {
+              // Version beginnt erst am Stichtag (z. B. heute angelegt): direkt ändern, Vergangenheit ist nicht betroffen
+              const { data } = await this.q(this.sb.from('microtrack_plan').update({ ...planRow, valid_from: old.valid_from }).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x);
+              if (weRow) { const { data: w } = await this.q(this.sb.from('microtrack_plan').insert({ ...weRow, valid_from: old.valid_from, prev_id: old.prev_id, sort: old.sort }).select().single()); this.plan.push(w); }
+            } else if (e.id) {
+              // Neue Version ab „Gilt ab“, alte endet am Vortag; Einnahmen ab dem Stichtag wandern mit
+              const end = addDays(e.from, -1);
+              const { data: o } = await this.q(this.sb.from('microtrack_plan').update({ valid_to: end }).eq('id', old.id).select().single());
+              const ins = [{ ...planRow, valid_from: e.from, prev_id: old.id, sort: old.sort }].concat(weRow ? [{ ...weRow, valid_from: e.from, prev_id: old.id, sort: old.sort }] : []);
+              const { data: nw } = await this.q(this.sb.from('microtrack_plan').insert(ins).select());
+              this.plan = this.plan.map(x => x.id === old.id ? o : x).concat(nw);
+              const moved = this.intakes.filter(i => i.plan_id === old.id && i.taken_on >= e.from);
+              if (moved.length) {
+                await this.q(this.sb.from('microtrack_intakes').update({ plan_id: nw[0].id }).eq('plan_id', old.id).gte('taken_on', e.from));
+                for (const i of moved) i.plan_id = nw[0].id;
+              }
+            } else {
+              const vf = e.from > t ? e.from : null;
+              const ins = [{ ...planRow, valid_from: vf, sort: this.plan.length }].concat(weRow ? [{ ...weRow, valid_from: vf, sort: this.plan.length }] : []);
+              const { data } = await this.q(this.sb.from('microtrack_plan').insert(ins).select()); this.plan.push(...data);
+            }
           }
           this.$refs.dlgEdit.close(); this.toast('Gespeichert.');
         } catch (err) { this.edErr = 'Nicht gespeichert: bitte Angaben prüfen.'; }
@@ -1600,14 +1967,36 @@
       async deleteEdit() {
         const e = this.ed;
         try {
-          if (e.id) { await this.q(this.sb.from('microtrack_plan').delete().eq('id', e.id)); this.plan = this.plan.filter(x => x.id !== e.id); }
+          if (e.id) {
+            // Mit Einnahmen: nur beenden (Verlauf bleibt), sonst löschen
+            const old = this.plan.find(x => x.id === e.id), mine = this.intakes.filter(i => i.plan_id === e.id).map(i => i.taken_on).sort();
+            let end = addDays(e.from || this.todayISO(), -1); if (mine.length && mine[mine.length - 1] > end) end = mine[mine.length - 1];
+            if (!mine.length && end < this.createdOn(old)) { await this.q(this.sb.from('microtrack_plan').delete().eq('id', e.id)); this.plan = this.plan.filter(x => x.id !== e.id); }
+            else { const { data } = await this.q(this.sb.from('microtrack_plan').update({ valid_to: end }).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x); }
+          }
           else { await this.q(this.sb.from('microtrack_products').delete().eq('id', e.product_id)); this.products = this.products.filter(x => x.id !== e.product_id); this.plan = this.plan.filter(x => x.product_id !== e.product_id); this.intakes = this.intakes.filter(x => x.product_id !== e.product_id); }
           this.$refs.dlgEdit.close(); this.toast('Gelöscht.');
         } catch (_) {}
       },
+      slotDraftFrom(slots) {
+        const t = this.todayISO();
+        return (slots || []).map(s => { const st = this.slotAt(s, t); return { id: s.id, label: s.label || '', time: st.time || '', time_we: st.time_we || '', we: !!st.time_we,
+          days: Array.isArray(st.days) ? [...st.days] : [1, 2, 3, 4, 5, 6, 7], on: !st.off, isNew: false }; });
+      },
+      slotUsed(id) { return this.plan.some(p => p.slot === id); },
+      // Zeiten, Tage und aus gelten ab heute (Eintrag in changes); Name direkt. Vergangene Tage bleiben, wie sie waren.
       async saveSlots(el) {
-        const slots = this.slotDraft.map(s => ({ id: s.id, label: (s.label || '').trim() || 'Fenster', time: s.time || null }));
-        try { await this.saveSettings({ slots }); pulse(el); this.toast('Zeitfenster gespeichert.'); } catch (_) {}
+        const t = this.todayISO(), old = this.settings.slots || [];
+        const state = d => ({ time: d.time || null, time_we: d.we && d.time_we ? d.time_we : null, days: d.days.length === 7 ? null : [...d.days].sort(), off: !d.on });
+        const same = (a, b) => JSON.stringify([a.time || null, a.time_we || null, a.days || null, !!a.off]) === JSON.stringify([b.time || null, b.time_we || null, b.days || null, !!b.off]);
+        const slots = this.slotDraft.map(d => {
+          const o = old.find(x => x.id === d.id), st = state(d), label = (d.label || '').trim() || 'Fenster';
+          if (!o) { const n = { id: d.id, label, time: st.time }; if (st.time_we) n.time_we = st.time_we; if (st.days) n.days = st.days; if (st.off) n.off = true; return n; }
+          const n = { ...o, label };
+          if (!same(this.slotAt(o, t), st)) n.changes = (o.changes || []).filter(c => c.from < t).concat({ from: t, ...st });
+          return n;
+        });
+        try { await this.saveSettings({ slots }); pulse(el); this.toast('Zeitfenster gespeichert – gilt ab heute.'); } catch (_) {}
       },
 
       // ------------------------------------------------------------
@@ -1703,14 +2092,19 @@
           const byExt = new Map(prods.map(p => [p.ext_id, p]));
 
           // 2. Einstellungen: Zeitfenster, Regeln, Termine, Profil/Befunde
-          const slots = Array.isArray(j.time_slots) && j.time_slots.length ? j.time_slots.map(s => ({ id: String(s.id), label: s.label, time: s.default_time || null })) : this.settings.slots;
+          // Zeitfenster: Name/Uhrzeit aus der Datei, Wochentage, aus und Änderungen bleiben erhalten
+          const slots = Array.isArray(j.time_slots) && j.time_slots.length ? j.time_slots.map(s => {
+            const o = (this.settings.slots || []).find(x => x.id === String(s.id));
+            return { ...(o || {}), id: String(s.id), label: s.label, time: s.default_time || null };
+          }) : this.settings.slots;
           const oldF = this.settings.followups || [];
           const followups = (j.followups || []).map(f => ({ ...f, done_on: oldF.find(o => o.id && o.id === f.id)?.done_on }));
           await this.saveSettings({ slots, rules: j.rules || [], followups,
             info: { disclaimer: j.disclaimer || null, profile: j.profile || null, findings: j.findings || [], not_supplemented: j.not_supplemented || [], generated: j.generated || null } });
 
           // 3. Plan: je Produkt + Zeitfenster aktualisieren oder anlegen
-          const { data: curPlan } = await this.q(this.sb.from('microtrack_plan').select('*'));
+          const { data: allPlan } = await this.q(this.sb.from('microtrack_plan').select('*'));
+          const curPlan = allPlan.filter(p => !p.valid_to);   // nur aktuelle Versionen aktualisieren
           for (const [i, e] of (j.intake_plan || []).entries()) {
             const pr = byExt.get(String(e.product_id)); if (!pr) continue;
             const sch = e.schedule?.type || 'daily', slot = String(e.slot || 'any');
@@ -1728,7 +2122,8 @@
           let nv = 0;
           if (Array.isArray(j.labs) && j.labs.length) {
             const tests = j.labs.map((l, i) => ({ user_id: uid, code: String(l.code).slice(0, 20), name: String(l.name).slice(0, 120), unit: l.unit || null,
-              ref_low: l.ref_low ?? null, ref_high: l.ref_high ?? null, ref_text: l.ref_text || null, note: l.note || null, sort: i }));
+              ref_low: l.ref_low ?? null, ref_high: l.ref_high ?? null, ref_text: l.ref_text || null, note: l.note || null, sort: i,
+              category: l.category ? String(l.category).slice(0, 40) : labGroupOf({ code: l.code }) }));
             const { data: tRows } = await this.q(this.sb.from('microtrack_lab_tests').upsert(tests, { onConflict: 'user_id,code' }).select('id, code'));
             const tid = new Map(tRows.map(t => [t.code, t.id])), vals = [];
             for (const l of j.labs) {
