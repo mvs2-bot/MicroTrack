@@ -1095,11 +1095,11 @@
               <label class="tog" x-show="ed.days.includes(6) || ed.days.includes(7)"><span>Am Wochenende anders<small>Sa–So als eigener Eintrag in einem anderen Zeitfenster</small></span><input type="checkbox" x-model="ed.we"></label>
               <label class="f" x-show="ed.we">Sa–So im Zeitfenster<select x-model="ed.slot_we"><template x-for="s in allSlots(dateForDow(6))" :key="s.id"><option :value="s.id" x-text="s.label + (s.time ? ' · ' + s.time : '')" :selected="s.id === ed.slot_we"></option></template></select></label>
               <div class="two">
-                <label class="f" x-show="ed.schedule === 'every_n_days'">Start (Tag 0)<input type="date" x-model="ed.start_date"></label>
+                <label class="f" x-show="ed.schedule === 'every_n_days' && !edFresh()">Rhythmus ab (Tag 0)<input type="date" x-model="ed.start_date"></label>
                 <label class="f">Bis (optional)<input type="date" x-model="ed.until"></label>
               </div>
               <label class="f"><span x-text="edFresh() ? 'Start ab' : 'Gilt ab'"></span><input type="date" x-model="ed.from" :min="todayISO()" required></label>
-              <p class="hint" x-show="edFresh()" style="margin-top:4px">Noch nie abgehakt: Das Datum verschiebt den Start. Vorher erscheint der Eintrag nicht und es kommen keine Erinnerungen.</p>
+              <p class="hint" x-show="edFresh()" style="margin-top:4px">Noch nie abgehakt: Das Datum verschiebt den Start (bei „alle n Tage“ ist es auch Tag 0 des Rhythmus). Vorher erscheint der Eintrag nicht und es kommen keine Erinnerungen.</p>
               <div class="banner" style="margin-top:10px" x-show="edWeHint()"><span x-html="IC.hist"></span><span x-text="edWeHint()"></span></div>
               <label class="f">Hinweis zur Einnahme<textarea x-model="ed.hint" maxlength="300" placeholder="z. B. mit Wasser"></textarea></label>
               <details class="more">
@@ -2218,6 +2218,7 @@
             if (e.id && this.edFresh()) {
               // Noch nie genommen: Eintrag direkt ändern, „Start ab“ wird zum Beginn
               const vf = e.from > t ? e.from : null;
+              if (e.schedule === 'every_n_days') planRow.start_date = e.from;   // erster Einnahmetag = Tag 0 des Rhythmus
               const { data } = await this.q(this.sb.from('microtrack_plan').update({ ...planRow, valid_from: vf }).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x);
               if (weRow) { const { data: w } = await this.q(this.sb.from('microtrack_plan').insert({ ...weRow, valid_from: vf, sort: old.sort }).select().single()); this.plan.push(w); }
             } else if (e.id && !this.planChanged(old, planRow) && !weRow) {
