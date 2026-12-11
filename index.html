@@ -1,1 +1,1692 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MicroTrack</title>
+  <meta name="description" content="MicroTrack – Supplements planen, abhaken und rechtzeitig nachkaufen.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MicroTrack">
 
+  <!-- Dark Mode vor dem ersten Rendern setzen, damit nichts aufblitzt -->
+  <script>
+    try {
+      // 'overall-theme' teilen sich alle Apps auf mvs2-bot.github.io
+      const t = localStorage.getItem('overall-theme');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    } catch (_) {}
+  </script>
+
+  <style>
+    /* MicroTrack – Designsprache von DailyMind / KopfschmerzTracker und dem mvs2-Dashboard:
+       Systemschrift, Überschriften in New York, weiße Karten auf Grau, Linien-Symbole. Akzent Bernstein. */
+    :root {
+      --bg: #f2f2f7; --card: #fff; --well: #f2f2f7; --hover: #e9e9ef; --line: #e2e2e7; --sep: rgba(60, 60, 67, .14);
+      --ink: #1c1c1e; --text: #3a3a3c; --mute: #6c6c70;
+      --p1: #b5601a; --p1-soft: #fbeee2; --on-p1: #fff;
+      --ok: #248a3d; --ok-soft: #e3f4e7; --warn: #b25000; --warn-soft: #fdf0dc; --danger: #d70015; --danger-soft: #ffe6e8;
+      /* Zeitfenster: früh (Bernstein), Essen (Salbei), Abend (Indigo), sonst (Grau) */
+      --s-am: #8a5a00; --s-am-soft: #fbf0d9; --s-meal: #2f7a55; --s-meal-soft: #e3f1e9; --s-pm: #4f4fb8; --s-pm-soft: #e9e9f9;
+      --radius: 18px; --radius-s: 12px; --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04);
+      --pop: 0 12px 40px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .06);
+      --scrim: rgba(0, 0, 0, .35);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+      /* Namen, die ios-nav.js erwartet */
+      --border: var(--line); --accent: var(--p1); --card-hover: var(--hover); --muted: var(--mute);
+      color-scheme: light;
+    }
+    .dark {
+      color-scheme: dark; --bg: #000; --card: #1c1c1e; --well: #2c2c2e; --hover: #3a3a3c; --line: #38383a; --sep: rgba(84, 84, 88, .55);
+      --ink: #f5f5f7; --text: #d1d1d6; --mute: #98989f;
+      --p1: #f2a65a; --p1-soft: #33220f; --on-p1: #2a1503;
+      --ok: #30d158; --ok-soft: #12301b; --warn: #ffb340; --warn-soft: #33260b; --danger: #ff6961; --danger-soft: #3a1412;
+      --s-am: #ffc95c; --s-am-soft: #33280b; --s-meal: #7fd1a5; --s-meal-soft: #14291e; --s-pm: #a9a9ff; --s-pm-soft: #1d1d3a;
+      --shadow: none; --pop: 0 16px 48px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .08); --scrim: rgba(0, 0, 0, .55);
+    }
+    [x-cloak], [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; letter-spacing: -.005em;
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 2px solid var(--p1); outline-offset: 2px; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: var(--p1); }
+    .ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+    h1, h2, .card h3, .gate h2, .stat b { font-family: var(--serif); letter-spacing: -.01em; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---------------- Kopf ---------------- */
+    header { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(18px); backdrop-filter: saturate(1.8) blur(18px); }
+    header .wrap { padding-bottom: 0; }
+    .bar { display: flex; align-items: center; gap: 12px; padding-block: 12px 10px; }
+    .bar .logo { width: 36px; height: 36px; flex: none; border-radius: 9px; }
+    .bar .head { flex: 1; min-width: 0; }
+    h1 { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 12px; font-weight: 500; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acts { display: flex; gap: 8px; flex: none; align-items: center; }
+    .icon-btn { position: relative; overflow: hidden; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+      display: inline-grid; place-items: center; padding: 0; transition: background .15s; flex: none; }
+    .icon-btn:disabled { opacity: .35; }
+    .icon-btn .ic { width: 18px; height: 18px; }
+    .icon-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .me .sync-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--bg); background: var(--ok); pointer-events: none; }
+    .sync-dot.pending { background: var(--warn); } .sync-dot.error { background: var(--danger); }
+    .seg.nav-top { display: none; }
+    .swap { display: grid; place-items: center; }
+    .swap > * { grid-area: 1 / 1; opacity: 0; transform: scale(.6); transition: opacity .18s, transform .18s; }
+    .swap > .on { opacity: 1; transform: none; }
+
+    /* Kontomenü */
+    .me { position: relative; }
+    .pm-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 290px; max-width: calc(100vw - 32px); padding: 6px; color: var(--text); border-radius: 14px; box-shadow: var(--pop); background: var(--card); }
+    .pm-head { display: flex; gap: 10px; align-items: center; padding: 8px 10px 10px; min-width: 0; }
+    .pm-head > div { min-width: 0; }
+    .pm-head b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pm-head small { display: block; font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pm-ava { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 600; }
+    .pm-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pm-role { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--p1-soft); color: var(--p1); }
+    .pm-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px;
+      background: none; color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; }
+    .pm-item .ic { width: 18px; height: 18px; color: var(--mute); }
+    .pm-item small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
+    .pm-item.danger, .pm-item.danger .ic { color: var(--danger); }
+    .pm-sep { height: 1px; margin: 4px 6px; background: var(--sep); }
+
+    /* Segmente wie in iOS */
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: color-mix(in srgb, var(--mute) 14%, transparent); border-radius: 9px; padding: 2px; gap: 2px; }
+    .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: none; border-radius: 7px; padding: 6px 12px; min-height: 32px;
+      font-size: 13px; font-weight: 500; color: var(--ink); transition: background .15s; white-space: nowrap; }
+    .seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); font-weight: 600; }
+    .dark .seg button[aria-pressed="true"] { background: #636366; }
+    .seg.small { display: inline-grid; } .seg.small button { min-height: 30px; padding: 4px 12px; font-size: 12px; }
+
+    /* ---------------- Karten ---------------- */
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; min-width: 0; }
+    .stack { display: grid; gap: 12px; align-content: start; min-width: 0; }
+    .card h3 { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .hint { font-size: 12px; color: var(--mute); }
+    .col-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin: 4px 4px 0; }
+    .col-title h2 { font-size: 20px; color: var(--ink); }
+    .link { color: var(--p1); font-weight: 600; font-size: 13px; background: none; border: 0; padding: 0; text-decoration: none; }
+    .empty { text-align: center; padding: 28px 16px; }
+    .empty p { margin: 6px 0 14px; color: var(--mute); font-size: 13px; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--well); color: var(--text); }
+    .chip.warn { background: var(--warn-soft); color: var(--warn); }
+    .chip.danger { background: var(--danger-soft); color: var(--danger); }
+    .chip.ok { background: var(--ok-soft); color: var(--ok); }
+    .chip.p1 { background: var(--p1-soft); color: var(--p1); }
+
+    /* Fortschritt */
+    .prog { display: flex; align-items: center; gap: 14px; }
+    .ring { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; }
+    .ring b { width: 46px; height: 46px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 15px; color: var(--ink); }
+    .prog .t { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .daynav { display: flex; align-items: center; gap: 6px; }
+
+    /* Zeitfenster-Karte */
+    .slot-h { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+    .slot-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--well); color: var(--mute); }
+    .slot-ic .ic { width: 17px; height: 17px; }
+    .slot-ic.am { background: var(--s-am-soft); color: var(--s-am); }
+    .slot-ic.meal { background: var(--s-meal-soft); color: var(--s-meal); }
+    .slot-ic.pm { background: var(--s-pm-soft); color: var(--s-pm); }
+    .slot-h b { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); }
+    .slot-h .time { font-size: 13px; color: var(--mute); }
+    .marker { display: flex; align-items: center; gap: 10px; padding: 0 6px; font-size: 12px; color: var(--mute); }
+    .marker::before, .marker::after { content: ""; flex: 1; height: 1px; background: var(--sep); }
+    .note { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--well); font-size: 12px; color: var(--text); }
+    .note .ic { width: 15px; height: 15px; color: var(--mute); margin-top: 1px; }
+    .row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--sep); }
+    .slot-h + .row, .row.first { border-top: 0; }
+    .row .nm { flex: 1; min-width: 0; }
+    .row .nm b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+    .row .nm span { display: block; font-size: 12px; color: var(--mute); }
+    .row .nm .chip { margin-top: 3px; }
+    .row.done .nm b { color: var(--mute); }
+    .chk { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; padding: 0; }
+    .chk i { width: 28px; height: 28px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--mute) 55%, transparent); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+    .chk .ic { width: 16px; height: 16px; stroke-width: 2.6; opacity: 0; }
+    .done .chk i { background: var(--p1); border-color: var(--p1); color: var(--on-p1); }
+    .done .chk .ic { opacity: 1; }
+    .dose { flex: none; }
+    .dose button { min-width: 36px; padding: 4px 8px; }
+
+    /* Vorrat */
+    .stock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--sep); }
+    .stock.first { border-top: 0; padding-top: 2px; }
+    .stock b { font-size: 14px; color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stock .days { font-size: 13px; font-weight: 600; }
+    .stock .meter { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--well); overflow: hidden; }
+    .stock .meter i { display: block; height: 100%; border-radius: 3px; background: var(--ok); }
+    .stock.low .meter i { background: var(--warn); } .stock.low .days { color: var(--warn); }
+    .stock.crit .meter i { background: var(--danger); } .stock.crit .days { color: var(--danger); }
+    .stock .meta { grid-column: 1 / -1; font-size: 12px; color: var(--mute); display: flex; justify-content: space-between; gap: 8px; }
+    .stock .acts2 { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 2px; }
+    .stock .acts2:empty { display: none; }
+
+    /* Verlauf */
+    .hgrid { display: grid; gap: 4px; align-items: center; font-size: 11px; color: var(--mute); overflow: hidden; }
+    .hgrid .lb { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
+    .hgrid .d { text-align: center; }
+    .hgrid i { aspect-ratio: 1; border-radius: 4px; background: var(--well); max-width: 30px; width: 100%; justify-self: center; }
+    .hgrid i.y { background: var(--p1); }
+    .hgrid i.x { background: var(--danger-soft); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--danger) 45%, transparent); }
+    .hgrid i.o { background: var(--well); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--p1) 60%, transparent); }
+    .hgrid i.n { background: transparent; box-shadow: inset 0 0 0 1px var(--sep); }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; color: var(--mute); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .stat { background: var(--well); border-radius: 12px; padding: 10px; min-width: 0; }
+    .stat b { display: block; font-size: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stat span { font-size: 12px; color: var(--mute); }
+
+    /* Labor */
+    .labs { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+    .lab { display: grid; gap: 6px; padding: 14px 16px; text-align: left; border: 0; width: 100%; }
+    .lab-top { display: flex; align-items: baseline; gap: 8px; }
+    .lab-top b { flex: 1; min-width: 0; color: var(--ink); font-size: 14px; }
+    .lab-val { font-size: 20px; font-weight: 600; color: var(--ink); font-family: var(--serif); }
+    .lab-val small { font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--mute); margin-left: 3px; }
+    .lab svg { width: 100%; height: 56px; display: block; }
+    .lab .band { fill: var(--ok-soft); }
+    .lab .line { fill: none; stroke: var(--p1); stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .lab .pt { fill: var(--p1); }
+    .finding { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--sep); }
+    .finding:first-of-type { border-top: 0; }
+    .finding .n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--p1-soft); color: var(--p1); }
+    .fu { display: flex; gap: 12px; align-items: center; }
+    .fu > div { flex: 1; min-width: 0; }
+    .fu b { color: var(--ink); }
+
+    /* Plan */
+    .plan-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--sep); background: none; text-align: left; }
+    .plan-row.first { border-top: 0; }
+    .plan-row .nm { flex: 1; min-width: 0; }
+    .plan-row .nm b { display: block; color: var(--ink); font-size: 14px; }
+    .plan-row .nm span { font-size: 12px; color: var(--mute); }
+    .plan-row .ic { color: var(--mute); width: 16px; height: 16px; }
+    .group-label { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: var(--mute); }
+    .slot-edit { display: grid; grid-template-columns: minmax(0, 1fr) 110px 44px; gap: 8px; align-items: center; margin-top: 8px; }
+
+    /* Formulare */
+    .f { display: grid; gap: 4px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--mute); min-width: 0; }
+    .f input, .f select, .f textarea, .in { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; border: 0; border-radius: 10px; background: var(--well); color: var(--ink); font-weight: 400; }
+    .f textarea { min-height: 70px; resize: vertical; }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 14px; color: var(--ink); }
+    .tog input { width: 22px; height: 22px; accent-color: var(--p1); }
+
+    /* Knöpfe */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 16px; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px;
+      background: var(--p1); color: var(--on-p1); transition: filter .15s; text-decoration: none; white-space: nowrap; }
+    .btn:disabled { opacity: .5; }
+    .btn .ic { width: 16px; height: 16px; }
+    .btn.wide { width: 100%; min-height: 44px; border-radius: 12px; font-size: 15px; }
+    .btn.ghost { background: var(--well); color: var(--ink); }
+    .btn.soft { background: var(--p1-soft); color: var(--p1); }
+    .btn.small { min-height: 32px; padding: 5px 14px; font-size: 13px; }
+    .btn.red { background: var(--danger); color: #fff; }
+    .dark .btn.red { color: #3a0906; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; }
+
+    /* Dialog: Blatt von unten (Handy), zentriert ab 768 px */
+    dialog { border: 0; padding: 0; background: var(--card); color: var(--text); width: min(560px, 100vw); max-height: 90dvh; border-radius: var(--radius); box-shadow: var(--pop); }
+    dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    dialog[open] { animation: fade .15s ease-out both; }
+    .dlg { display: flex; flex-direction: column; max-height: 90dvh; }
+    .dlg-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--sep); }
+    .dlg-h h3 { flex: 1; font-family: var(--serif); font-size: 18px; color: var(--ink); }
+    .dlg-b { padding: 4px 16px 16px; overflow: auto; overscroll-behavior: contain; }
+    .dlg-f { display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sep); }
+    .dlg-f .btn { flex: 1; min-height: 44px; }
+
+    /* Meldung unten */
+    .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px));
+      padding: 10px 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; box-shadow: var(--pop); }
+    .toast.warn { background: var(--warn); color: #fff; }
+    .dark .toast.warn { color: #2a1503; }
+
+    /* Anmeldung */
+    .gate { max-width: 380px; margin: 8vh auto 0; }
+    .gate h2 { font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .gate p.lead { margin: 0 0 16px; font-size: 13px; color: var(--mute); }
+    .gate label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(--mute); margin-bottom: 12px; }
+    .gate input { width: 100%; padding: 10px 12px; font-size: 16px; border: 0; border-radius: 10px; background: var(--well); color: var(--ink); }
+    .gate .links { display: grid; justify-items: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--mute); text-align: center; }
+    .msg { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; background: var(--danger-soft); color: var(--danger); }
+    .msg.ok { background: var(--p1-soft); color: var(--p1); }
+    .load-gate { text-align: center; padding-top: 80px; }
+    .load-msg { margin: 14px 16px 16px; font-size: 13px; color: var(--mute); }
+    .spin { width: 18px; height: 18px; margin: 0 auto; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--mute); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fade-enter { animation: fade .15s ease-out both; }
+    @keyframes fade { from { opacity: 0; } }
+    .did { animation: did .26s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes did { 45% { transform: scale(1.08); } }
+    .skel { height: 120px; border-radius: var(--radius); background: linear-gradient(90deg, var(--card), var(--well), var(--card)); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+    @keyframes sk { to { background-position: -200% 0; } }
+
+    /* Profil-Seite (nur Handy) */
+    .prof .pm-menu { position: static; width: auto; max-width: none; padding: 8px; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .prof .pm-head { flex-direction: column; text-align: center; gap: 10px; padding: 18px 10px 16px; }
+    .prof .pm-head > div { width: 100%; }
+    .prof .pm-ava { flex: none; width: 88px; height: 88px; font-size: 32px; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--p1); }
+    .prof .pm-item { min-height: 48px; font-size: 15px; }
+    .pm-theme { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px 4px 10px; font-size: 15px; font-weight: 500; color: var(--ink); }
+    .pm-theme .seg { margin-left: auto; width: 170px; }
+
+    /* ---------------- Ansichten nach Breite ---------------- */
+    .tabbar { display: none; }
+    .cols { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 767.98px) {
+      .tabbar { position: fixed; z-index: 45; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(5, 1fr);
+        height: 62px; padding: 0 4px; border-radius: 22px; background: var(--card);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06); }
+      .dark .tabbar { background: #2c2c2e; box-shadow: 0 8px 28px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .1); }
+      .tabbar button { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; background: none;
+        font-size: 11px; font-weight: 500; color: var(--text); min-width: 0; }
+      .tabbar button .ic { width: 24px; height: 24px; }
+      .tabbar button[aria-current="page"]::before { content: ""; position: absolute; inset: 7px 3px; z-index: -1; border-radius: 16px; background: var(--p1-soft); }
+      .tabbar button[aria-current="page"] { color: var(--p1); font-weight: 600; }
+      .tabbar .bar-ava { position: relative; width: 26px; height: 26px; flex: 0 0 26px; font-size: 11px; overflow: visible; }
+      .tabbar .bar-ava img { border-radius: 50%; }
+      .tabbar [aria-current="page"] .bar-ava { box-shadow: 0 0 0 2px var(--p1); }
+      .acts.in-app .theme-btn, .acts.in-app .me { display: none !important; }
+      main { padding-top: 8px; padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
+      dialog { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: var(--radius) var(--radius) 0 0; }
+    }
+    @media (min-width: 768px) {
+      .wrap { max-width: 900px; padding-inline: 24px; }
+      .seg.nav-top { display: grid; width: 300px; }
+      main { padding-top: 8px; }
+      .cols.over { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+      .cols.over > .c-hist { grid-column: 1 / -1; }
+      .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cols.plan { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+      .toast { bottom: 24px; }
+    }
+    @media (min-width: 1024px) {
+      .wrap { max-width: 1320px; padding-inline: 32px; }
+      .bar { gap: 16px; padding-block: 14px 12px; }
+      .bar .logo { width: 40px; height: 40px; border-radius: 10px; }
+      .cols.over { grid-template-columns: minmax(360px, 1.1fr) minmax(300px, .9fr) minmax(360px, 1.2fr); gap: 20px; }
+      .cols.over > .c-hist { grid-column: auto; }
+      .cols.labsv { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); align-items: start; }
+      .labs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+      .card { padding: 18px 20px; }
+      .cols.plan { max-width: 1100px; }
+    }
+    @media (min-width: 1600px) {
+      body { font-size: 15px; }
+      .wrap { max-width: 1520px; }
+    }
+    @media (pointer: coarse) {
+      .icon-btn { width: 44px; height: 44px; }
+      .btn, .btn.small, .seg button, .seg.small button { min-height: 44px; }
+      .dose button { min-width: 44px; }
+      .link { position: relative; }
+      .link::after { content: ""; position: absolute; inset: -12px -8px; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover { background: var(--hover); }
+      .pm-item:hover { background: var(--hover); }
+      .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .btn:hover { filter: brightness(1.06); }
+      .chk:hover i { border-color: var(--p1); }
+      .plan-row:hover, .lab:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .spin { animation: spin 1.6s linear infinite !important; } }
+    @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script src="shared/ios-nav.js" data-bottom="84" defer></script>
+</head>
+
+<body x-data="microTrack()">
+
+<script>
+  const SUPABASE_URL      = 'https://syaonnedmidaipwjjmio.supabase.co';  // Projekt "core"
+  const SUPABASE_ANON_KEY = 'sb_publishable_a3tggKZJmotlFtIqKKdSYg_cNsazRkX';  // öffentlicher Publishable Key
+  const APP_ID            = 'microtrack';                             // Eintrag in public.overall_apps
+  const ACCOUNT_URL       = '/konto.html?from=microtrack';
+  const ADMIN_URL         = '/admin.html?from=microtrack';
+  const AVATAR_COLORS     = ['#b5601a', '#4a7356', '#7a4a8f', '#5856d6', '#0066cc', '#a2453a'];
+
+  // Linien-Symbole (24er viewBox, gleiche Strichstärke wie Dashboard)
+  const svg = d => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  const IC = {
+    pill:    svg('<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m8.6 8.6 6.8 6.8"/>'),
+    check:   svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    sunrise: svg('<path d="M12 3v4M5.6 9.6 4.2 8.2M18.4 9.6l1.4-1.4M3 17h18M7 17a5 5 0 0 1 10 0"/>'),
+    sun:     svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
+    cup:     svg('<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>'),
+    moon:    svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    bolt:    svg('<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>'),
+    plus:    svg('<path d="M12 5v14M5 12h14"/>'),
+    box:     svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
+    chart:   svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    flask:   svg('<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>'),
+    info:    svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+    cart:    svg('<path d="M3 4h2l2.4 11h10.8L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
+    cal:     svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    left:    svg('<path d="m15 5-7 7 7 7"/>'),
+    right:   svg('<path d="m9 5 7 7-7 7"/>'),
+    close:   svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    list:    svg('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'),
+    upload:  svg('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'),
+    download:svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'),
+    home:    svg('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+    gear:    svg('<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>'),
+    shield:  svg('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'),
+    out:     svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),
+    person:  svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
+    edit:    svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  };
+  // Standard-Zeitfenster (wie in der DB); eigene kommen aus microtrack_settings.slots oder dem Import
+  const DEFAULT_SLOTS = [
+    { id: 'wake', label: 'Nach dem Aufstehen', time: '07:00' }, { id: 'breakfast', label: 'Frühstück', time: '07:45' },
+    { id: 'lunch', label: 'Mittagessen', time: '12:30' }, { id: 'evening', label: 'Abend', time: '20:00' },
+  ];
+  const SCHEDULES = [
+    { id: 'daily', label: 'Täglich' }, { id: 'every_n_days', label: 'Alle n Tage' },
+    { id: 'times_per_week', label: 'n-mal pro Woche' }, { id: 'as_needed', label: 'Bei Bedarf' },
+  ];
+  const LAB_STATUS = {
+    ok: ['im Bereich', 'ok'], low: ['zu niedrig', 'danger'], high: ['zu hoch', 'danger'], borderline: ['grenzwertig', 'warn'],
+    slightly_low: ['leicht niedrig', 'warn'], slightly_high: ['leicht erhöht', 'warn'], abnormal: ['auffällig', 'danger'], info: ['Info', ''],
+  };
+  const LAB_ORDER = ['low', 'high', 'abnormal', 'borderline', 'slightly_low', 'slightly_high', 'info', 'ok'];
+  const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+</script>
+
+<!-- ================================================================ -->
+<!-- Kopfzeile                                                        -->
+<!-- ================================================================ -->
+<header>
+  <div class="wrap bar">
+    <img class="logo" src="icon.svg" alt="">
+    <div class="head">
+      <h1>MicroTrack</h1>
+      <div class="sub" x-text="view === 'app' ? headline() : 'Supplements planen, abhaken & nachkaufen'"></div>
+    </div>
+
+    <!-- Tablet/Desktop: Navigation im Kopf -->
+    <nav class="seg nav-top" aria-label="Bereich" x-show="view === 'app'" x-cloak>
+      <button @click="tab = 'today'" :aria-pressed="OVER.includes(tab)" type="button">Übersicht</button>
+      <button @click="tab = 'labs'" :aria-pressed="tab === 'labs'" type="button">Labor</button>
+      <button @click="tab = 'plan'" :aria-pressed="tab === 'plan'" type="button">Plan</button>
+    </nav>
+
+    <div class="acts" :class="view === 'app' && 'in-app'">
+      <button @click="toggleTheme()" class="icon-btn theme-btn" type="button" :aria-label="dark ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln'" :title="dark ? 'Hell' : 'Dunkel'">
+        <span class="swap" aria-hidden="true"><span :class="!dark && 'on'" x-html="IC.moon"></span><span :class="dark && 'on'" x-html="IC.sun"></span></span>
+      </button>
+      <div class="me" x-show="view === 'app' || view === 'noaccess'" x-cloak @click.outside="menuOpen = false" @keydown.escape.window="menuOpen = false">
+        <button @click="menuOpen = !menuOpen" class="icon-btn" type="button" aria-label="Mein Konto" title="Mein Konto" aria-haspopup="menu" :aria-expanded="menuOpen" style="overflow: visible">
+          <span style="position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center">
+            <template x-if="me.photo"><img :src="me.photo" alt=""></template>
+            <span x-show="!me.photo" x-html="IC.person"></span>
+          </span>
+          <span x-show="view === 'app'" class="sync-dot" :class="syncLevel()"></span>
+        </button>
+        <div class="pm-menu" x-show="menuOpen" x-cloak x-transition.opacity.duration.150ms @click="if ($event.target.closest('.pm-item')) menuOpen = false" role="menu">
+          <div x-html="menuHtml()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Start -->
+  <section id="loadView" x-show="view === 'loading'" class="load-gate" aria-live="polite">
+    <div class="spin"></div>
+    <p id="loadMsg" class="load-msg" x-text="bootMsg">MicroTrack wird geladen …</p>
+    <button id="loadRetry" x-show="bootFail" x-cloak class="btn" type="button" onclick="location.reload()">Neu laden</button>
+  </section>
+
+  <!-- Login (Konten legt nur ein Admin an) -->
+  <section x-show="view === 'auth'" x-cloak class="gate fade-enter">
+    <form @submit.prevent="submitAuth()" class="card">
+      <h2 x-text="authMode === 'reset' ? 'Passwort zurücksetzen' : authMode === 'recover' ? 'Neues Passwort' : 'Willkommen zurück.'"></h2>
+      <p class="lead" x-show="authMode !== 'recover'">Deine Supplements im Blick: was, wann, wie viel und wann nachkaufen.</p>
+      <p class="lead" x-show="authMode === 'recover'">Wähle ein neues Passwort mit mindestens 8 Zeichen.</p>
+      <label x-show="authMode !== 'recover'">E-Mail
+        <input type="email" x-model="form.email" :required="authMode !== 'recover'" autocomplete="email" placeholder="du@beispiel.de">
+      </label>
+      <label x-show="authMode !== 'reset'"><span x-text="authMode === 'recover' ? 'Neues Passwort' : 'Passwort'"></span>
+        <input type="password" x-model="form.password" :required="authMode !== 'reset'" minlength="8" :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" placeholder="Mindestens 8 Zeichen">
+      </label>
+      <p x-show="auth.error" x-text="auth.error" class="msg" role="alert"></p>
+      <p x-show="auth.info" x-text="auth.info" class="msg ok"></p>
+      <button type="submit" :disabled="auth.busy" class="btn wide" x-text="auth.busy ? 'Einen Moment …' : { login: 'Anmelden', reset: 'Link senden', recover: 'Passwort speichern' }[authMode]"></button>
+      <div class="links">
+        <button x-show="authMode === 'login'" @click="switchAuth('reset')" type="button" class="link">Passwort vergessen?</button>
+        <button x-show="authMode === 'reset'" @click="switchAuth('login')" type="button" class="link">Zurück zur Anmeldung</button>
+        <span x-show="authMode === 'login'">Noch kein Konto? Zugänge vergibt dein Admin.</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Kein Zugriff -->
+  <section x-show="view === 'noaccess'" x-cloak class="gate fade-enter">
+    <div class="card">
+      <h2>Noch nicht freigeschaltet</h2>
+      <p class="lead">Dein Konto <b x-text="user?.email"></b> hat noch keinen Zugriff auf MicroTrack. Sobald ein Admin dich freischaltet, kannst du hier direkt loslegen.</p>
+      <button @click="checkAccess()" type="button" class="btn ghost wide">Erneut prüfen</button>
+    </div>
+  </section>
+
+  <!-- ============================================================== -->
+  <!-- App                                                            -->
+  <!-- ============================================================== -->
+  <main x-show="view === 'app'" x-cloak>
+
+    <!-- Lädt zum ersten Mal -->
+    <div class="cols over" x-show="loading && !products.length">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+
+    <!-- Leer: noch kein Plan -->
+    <section class="card empty fade-enter" x-show="!loading && !products.length && tab !== 'profile' && tab !== 'plan'" x-cloak>
+      <h3>Noch kein Plan</h3>
+      <p>Importiere deine <b>supplements.json</b> (Produkte, Plan, Regeln, Termine und Laborwerte) oder lege ein Supplement von Hand an.</p>
+      <div class="btn-row" style="max-width:420px;margin-inline:auto">
+        <button class="btn" type="button" @click="$refs.importFile.click()"><span x-html="IC.upload"></span>Plan importieren</button>
+        <button class="btn ghost" type="button" @click="openEdit(null)"><span x-html="IC.plus"></span>Supplement</button>
+      </div>
+    </section>
+
+    <!-- ===================== Übersicht: Heute | Vorrat | Verlauf ===================== -->
+    <div class="cols over" x-show="products.length && OVER.includes(tab)">
+
+      <!-- Heute -->
+      <section class="stack c-today" x-show="show('today')">
+        <div class="col-title">
+          <h2 x-text="day === todayISO() ? 'Heute' : (day === addDays(todayISO(), -1) ? 'Gestern' : shortDate(day))"></h2>
+          <div class="daynav">
+            <button class="icon-btn" type="button" @click="day = addDays(day, -1)" aria-label="Tag zurück" x-html="IC.left"></button>
+            <button class="link" type="button" x-show="day !== todayISO()" @click="day = todayISO()">Heute</button>
+            <button class="icon-btn" type="button" @click="day = addDays(day, 1)" :disabled="day >= todayISO()" aria-label="Tag vor" x-html="IC.right"></button>
+          </div>
+        </div>
+
+        <div class="card prog">
+          <div class="ring" :style="'background: conic-gradient(var(--p1) ' + (prog().total ? prog().done / prog().total : 0) + 'turn, var(--well) 0)'"><b class="num" x-text="prog().done + '/' + prog().total"></b></div>
+          <div style="min-width:0">
+            <div class="t" x-text="progText()"></div>
+            <div class="chips">
+              <template x-for="b in activeBlocks()" :key="b.key"><span class="chip warn" x-text="b.text"></span></template>
+              <template x-for="s in lowStock().slice(0, 3)" :key="s.p.id"><span class="chip" :class="s.days <= 2 ? 'danger' : 'warn'" x-text="short(s.p.name) + ': noch ' + s.days + (s.days === 1 ? ' Tag' : ' Tage')"></span></template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Startdatum für „alle n Tage“ fehlt -->
+        <template x-for="p in needsStart()" :key="p.id">
+          <div class="card fu">
+            <div class="slot-ic am" x-html="IC.cal"></div>
+            <div><b x-text="prodName(p)"></b><div class="hint" x-text="'Alle ' + p.schedule_n + ' Tage. Ab wann zählen?'"></div></div>
+            <button class="btn small" type="button" @click="setStart(p, day)" x-text="day === todayISO() ? 'Ab heute' : 'Ab ' + shortDate(day)"></button>
+          </div>
+        </template>
+
+        <template x-for="g in groups()" :key="g.slot.id">
+          <div>
+            <div class="marker" x-show="!g.items.length" x-text="g.slot.time + ' · ' + g.slot.label"></div>
+            <div class="card" x-show="g.items.length">
+              <div class="slot-h">
+                <div class="slot-ic" :class="slotTone(g.slot)" x-html="slotIcon(g.slot)"></div>
+                <b x-text="g.slot.label"></b><span class="time num" x-text="g.slot.time || ''"></span>
+              </div>
+              <template x-for="p in g.items" :key="p.id">
+                <div class="row" :class="taken(p) && 'done'">
+                  <div class="nm">
+                    <b x-text="prodName(p)"></b>
+                    <span x-text="rowSub(p)"></span>
+                    <span class="chip warn" x-show="!taken(p) && blockUntil(p.product_id)" x-text="'erst ab ' + hm(blockUntil(p.product_id)) + ' (Abstand)'"></span>
+                  </div>
+                  <div class="seg small dose" x-show="p.dose_max && p.dose_max > p.dose" role="group" aria-label="Menge">
+                    <template x-for="n in doseSteps(p)" :key="n">
+                      <button type="button" :aria-pressed="curDose(p) === n" @click="setDose(p, n)" x-text="fmtNum(n)"></button>
+                    </template>
+                  </div>
+                  <button class="chk" type="button" @click="toggle(p, $el)" :aria-pressed="taken(p)" :aria-label="prodName(p) + (taken(p) ? ' – als nicht genommen markieren' : ' – abhaken')"><i x-html="IC.check"></i></button>
+                </div>
+              </template>
+              <template x-for="n in slotNotes(g)" :key="n"><div class="note"><span x-html="IC.info"></span><span x-text="n"></span></div></template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Bei Bedarf -->
+        <div class="card" x-show="needed().length">
+          <div class="slot-h"><div class="slot-ic" x-html="IC.bolt"></div><b>Bei Bedarf</b></div>
+          <template x-for="p in needed()" :key="p.id">
+            <div class="row">
+              <div class="nm">
+                <b x-text="prodName(p)"></b>
+                <span x-text="neededSub(p)"></span>
+                <span class="chip warn" x-show="blockUntil(p.product_id)" x-text="'erst ab ' + hm(blockUntil(p.product_id)) + ' (Abstand)'"></span>
+              </div>
+              <button class="btn small ghost" type="button" x-show="neededToday(p).length" @click="undoNeeded(p)" aria-label="Letzte Einnahme zurücknehmen">Zurück</button>
+              <button class="btn small soft" type="button" @click="takeNeeded(p, $el)">Genommen</button>
+            </div>
+          </template>
+        </div>
+
+        <!-- Termine -->
+        <template x-for="f in followups().filter(f => f.soon)" :key="f.i">
+          <div class="card fu">
+            <div class="slot-ic" style="background:var(--p1-soft);color:var(--p1)" x-html="IC.cal"></div>
+            <div><b x-text="f.title"></b><div class="hint" x-text="f.when"></div></div>
+            <button class="btn small ghost" type="button" @click="followupDone(f.i, true)">Erledigt</button>
+          </div>
+        </template>
+      </section>
+
+      <!-- Vorrat -->
+      <section class="stack c-stock" x-show="show('stock')">
+        <div class="col-title"><h2>Vorrat</h2><button class="link" type="button" @click="openEdit(null)">+ Supplement</button></div>
+        <div class="card">
+          <template x-for="(s, i) in stockRows()" :key="s.p.id">
+            <div class="stock" :class="[i === 0 && 'first', s.cls]">
+              <button type="button" class="link" style="color:var(--ink);font-size:14px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" @click="openEditProduct(s.p)" x-text="s.p.name" :title="s.p.name + ' bearbeiten'"></button>
+              <span class="days num" x-text="s.daysText"></span>
+              <div class="meter" x-show="s.p.stock != null"><i :style="'width:' + s.pct + '%'"></i></div>
+              <div class="meta"><span x-text="s.amount"></span><span x-text="s.until"></span></div>
+              <div class="acts2">
+                <button class="btn small ghost" type="button" @click="openRefill(s.p)" x-show="s.p.stock != null">Nachgefüllt</button>
+                <a class="btn small ghost" x-show="s.p.url" :href="s.p.url" target="_blank" rel="noopener">Shop</a>
+              </div>
+            </div>
+          </template>
+          <div class="btn-row" x-show="lowStock().length">
+            <button class="btn" type="button" @click="copyShopping()"><span x-html="IC.cart"></span><span x-text="'Einkaufsliste kopieren (' + lowStock().length + ')'"></span></button>
+          </div>
+        </div>
+        <p class="hint" style="margin:0 4px">Nachkauf-Hinweis, wenn der Vorrat nur noch für die eingestellte Zahl an Tagen reicht. Abhaken zieht automatisch ab.</p>
+      </section>
+
+      <!-- Verlauf -->
+      <section class="stack c-hist" x-show="show('hist')">
+        <div class="col-title"><h2>Verlauf</h2>
+          <div class="seg small"><button type="button" :aria-pressed="histN === 14" @click="histN = 14">14 Tage</button><button type="button" :aria-pressed="histN === 30" @click="histN = 30">30 Tage</button></div>
+        </div>
+        <div class="card">
+          <div class="hgrid" :style="'grid-template-columns: minmax(70px, 112px) repeat(' + histDays().length + ', minmax(0, 1fr))'">
+            <span></span>
+            <template x-for="d in histDays()" :key="'h' + d"><span class="d" x-text="histN === 14 ? WD[(fromISO(d).getDay() + 6) % 7] : (fromISO(d).getDate() % 5 === 0 ? fromISO(d).getDate() : '')"></span></template>
+            <template x-for="p in histPlans()" :key="p.id">
+              <div style="display:contents">
+                <span class="lb" x-text="short(prodName(p))" :title="prodName(p)"></span>
+                <template x-for="d in histDays()" :key="p.id + d"><i :class="cell(p, d)" :title="shortDate(d)"></i></template>
+              </div>
+            </template>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--p1)"></i>genommen</span>
+            <span><i style="background:var(--danger-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--danger) 45%,transparent)"></i>vergessen</span>
+            <span><i style="box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p1) 60%,transparent)"></i>heute offen</span>
+            <span><i style="box-shadow:inset 0 0 0 1px var(--sep)"></i>nicht fällig</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><b class="num" x-text="adherence() == null ? '–' : adherence() + ' %'"></b><span x-text="'Einnahmetreue ' + histN + ' Tage'"></span></div>
+            <div class="stat"><b class="num" x-text="streak()"></b><span>Tage komplett in Folge</span></div>
+            <div class="stat"><b x-text="mostMissed() || '–'"></b><span>am häufigsten vergessen</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== Labor ===================== -->
+    <div class="cols labsv" x-show="tab === 'labs' && products.length">
+      <section class="stack">
+        <div class="col-title"><h2>Laborwerte</h2><button class="link" type="button" @click="openLab(null)">+ Wert eintragen</button></div>
+        <div class="seg" style="max-width:360px" x-show="labTests.length" role="group" aria-label="Filter">
+          <button type="button" :aria-pressed="!labAll" @click="labAll = false" x-text="'Auffällig (' + labsSorted().filter(t => !['ok', null, 'info'].includes(labStatus(t))).length + ')'"></button>
+          <button type="button" :aria-pressed="labAll" @click="labAll = true" x-text="'Alle (' + labTests.length + ')'"></button>
+        </div>
+        <p class="hint" style="margin:0 4px" x-show="!labTests.length">Noch keine Laborwerte. Sie kommen mit dem Import oder per „Wert eintragen“.</p>
+        <div class="labs">
+          <template x-for="t in labsShown()" :key="t.id">
+            <button class="card lab" type="button" @click="openLab(t)">
+              <div class="lab-top"><b x-text="t.name"></b><span class="chip" :class="LAB_STATUS[labStatus(t)]?.[1]" x-text="LAB_STATUS[labStatus(t)]?.[0] || ''"></span></div>
+              <div class="lab-val"><span x-text="latestText(t)"></span><small x-text="t.unit || ''"></small></div>
+              <div class="hint" x-text="refText(t) + (latest(t) ? ' · ' + shortDate(latest(t).measured_on) + ' ' + fromISO(latest(t).measured_on).getFullYear() : '')"></div>
+              <template x-if="chartable(t)"><div x-html="sparkline(t)"></div></template>
+              <div class="hint" x-show="t.note" x-text="t.note"></div>
+            </button>
+          </template>
+        </div>
+      </section>
+      <aside class="stack">
+        <div class="col-title"><h2>Wichtig</h2></div>
+        <div class="card" x-show="(settings.info.findings || []).length">
+          <h3 style="margin-bottom:4px">Kernbefunde</h3>
+          <template x-for="f in settings.info.findings || []" :key="f.priority + f.topic">
+            <div class="finding"><span class="n" x-text="f.priority"></span><div><b style="color:var(--ink)" x-text="f.topic"></b><div class="hint" x-text="f.text"></div></div></div>
+          </template>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:8px">Kontrolltermine</h3>
+          <p class="hint" x-show="!followups().length">Keine Termine geplant.</p>
+          <template x-for="f in followups()" :key="f.i">
+            <div class="row" :class="f.done && 'done'">
+              <div class="nm"><b x-text="f.title"></b><span x-text="f.when"></span></div>
+              <button class="chk" type="button" @click="followupDone(f.i, !f.done)" :aria-label="f.title + (f.done ? ' wieder öffnen' : ' als erledigt markieren')"><i x-html="IC.check"></i></button>
+            </div>
+          </template>
+        </div>
+        <div class="card" x-show="(settings.info.not_supplemented || []).length">
+          <h3 style="margin-bottom:4px">Bewusst nicht ergänzt</h3>
+          <template x-for="n in settings.info.not_supplemented || []" :key="n.substance">
+            <div class="finding"><div><b style="color:var(--ink)" x-text="n.substance"></b><div class="hint" x-text="n.reason + (n.action ? ' → ' + n.action : '')"></div></div></div>
+          </template>
+        </div>
+        <p class="hint" style="margin:0 4px" x-show="settings.info.disclaimer" x-text="settings.info.disclaimer"></p>
+      </aside>
+    </div>
+
+    <!-- ===================== Plan (Einstellungen) ===================== -->
+    <div class="cols plan" x-show="tab === 'plan'">
+      <section class="stack">
+        <div class="col-title"><h2>Plan</h2><button class="link" type="button" @click="openEdit(null)">+ Supplement</button></div>
+        <div class="card">
+          <p class="hint" x-show="!plan.length">Noch nichts geplant.</p>
+          <template x-for="g in planGroups()" :key="g.label">
+            <div>
+              <div class="group-label" x-text="g.label"></div>
+              <template x-for="(p, i) in g.items" :key="p.id">
+                <button class="plan-row" :class="i === 0 && 'first'" type="button" @click="openEdit(p)">
+                  <div class="nm"><b x-text="prodName(p) + (p.paused ? ' (pausiert)' : '')"></b><span x-text="planSub(p)"></span></div>
+                  <span x-html="IC.right"></span>
+                </button>
+              </template>
+            </div>
+          </template>
+        </div>
+      </section>
+      <aside class="stack">
+        <div class="col-title"><h2>Einstellungen</h2></div>
+        <div class="card">
+          <h3>Zeitfenster</h3>
+          <p class="hint">Reihenfolge nach Uhrzeit. Ohne Uhrzeit (z. B. Training) erscheint das Fenster am Ende.</p>
+          <template x-for="(s, i) in slotDraft" :key="i">
+            <div class="slot-edit">
+              <input class="in" type="text" x-model="s.label" maxlength="40" :aria-label="'Name Zeitfenster ' + (i + 1)">
+              <input class="in" type="time" x-model="s.time" :aria-label="'Uhrzeit ' + s.label">
+              <button class="icon-btn" type="button" @click="slotDraft.splice(i, 1)" :disabled="plan.some(p => p.slot === s.id)" :title="plan.some(p => p.slot === s.id) ? 'Wird im Plan verwendet' : 'Entfernen'" aria-label="Zeitfenster entfernen" x-html="IC.close"></button>
+            </div>
+          </template>
+          <div class="btn-row">
+            <button class="btn ghost" type="button" @click="slotDraft.push({ id: 's' + Date.now().toString(36), label: 'Neues Fenster', time: '12:00' })"><span x-html="IC.plus"></span>Fenster</button>
+            <button class="btn" type="button" @click="saveSlots($el)">Speichern</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Plan importieren</h3>
+          <p class="hint">Datei <b>supplements.json</b> (Schema 1.0): Produkte, Zeitfenster, Plan, Regeln, Termine, Befunde und Laborwerte. Vorhandene Einträge werden aktualisiert, der Vorrat bleibt.</p>
+          <div class="btn-row">
+            <button class="btn" type="button" @click="$refs.importFile.click()"><span x-html="IC.upload"></span>Datei wählen</button>
+            <button class="btn ghost" type="button" @click="exportJson()"><span x-html="IC.download"></span>Daten sichern</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===================== Profil (nur Handy) ===================== -->
+    <section class="prof stack" x-show="tab === 'profile'">
+      <div class="pm-menu" x-html="menuHtml(true)"></div>
+      <div class="card" style="padding:8px">
+        <div class="pm-theme"><span x-html="IC.moon"></span>Darstellung
+          <div class="seg"><button type="button" :aria-pressed="!dark" @click="dark && toggleTheme()">Hell</button><button type="button" :aria-pressed="dark" @click="!dark && toggleTheme()">Dunkel</button></div>
+        </div>
+      </div>
+    </section>
+
+    <input type="file" accept="application/json,.json" x-ref="importFile" hidden @change="readImport($event)">
+  </main>
+</div>
+
+<!-- Untere Tab-Leiste (nur Handy) -->
+<nav class="tabbar" aria-label="Navigation" x-show="view === 'app'" x-cloak>
+  <button type="button" @click="tab = 'today'" :aria-current="tab === 'today' ? 'page' : null"><span x-html="IC.pill"></span>Heute</button>
+  <button type="button" @click="tab = 'stock'" :aria-current="tab === 'stock' ? 'page' : null"><span x-html="IC.box"></span>Vorrat</button>
+  <button type="button" @click="tab = 'hist'" :aria-current="tab === 'hist' ? 'page' : null"><span x-html="IC.chart"></span>Verlauf</button>
+  <button type="button" @click="tab = 'labs'" :aria-current="tab === 'labs' ? 'page' : null"><span x-html="IC.flask"></span>Labor</button>
+  <button type="button" @click="tab = 'profile'" :aria-current="tab === 'profile' || tab === 'plan' ? 'page' : null">
+    <span class="pm-ava bar-ava" :style="'background:' + me.color"><template x-if="me.photo"><img :src="me.photo" alt=""></template><span x-show="!me.photo" x-text="me.initials"></span></span>Profil</button>
+</nav>
+
+<!-- ===================== Dialog: Supplement bearbeiten ===================== -->
+<dialog x-ref="dlgEdit" @close="ed = null" aria-labelledby="edTitle">
+  <form class="dlg" @submit.prevent="saveEdit()" x-show="ed">
+    <div class="dlg-h"><h3 id="edTitle" x-text="ed?.id ? 'Supplement bearbeiten' : (ed?.product_id ? 'Produkt bearbeiten' : 'Neues Supplement')"></h3>
+      <button class="icon-btn" type="button" @click="$refs.dlgEdit.close()" aria-label="Schließen" x-html="IC.close"></button></div>
+    <div class="dlg-b" x-show="ed">
+      <template x-if="ed">
+        <div>
+          <label class="f">Name<input type="text" x-model="ed.name" required maxlength="120"></label>
+          <div class="two">
+            <label class="f">Marke<input type="text" x-model="ed.brand" maxlength="80"></label>
+            <label class="f">Einheit<input type="text" x-model="ed.unit" required maxlength="30" placeholder="Tablette, Kapsel, g"></label>
+          </div>
+          <template x-if="ed.withPlan">
+            <div>
+              <div class="two">
+                <label class="f">Zeitfenster<select x-model="ed.slot"><template x-for="s in allSlots()" :key="s.id"><option :value="s.id" x-text="s.label + (s.time ? ' · ' + s.time : '')" :selected="s.id === ed.slot"></option></template></select></label>
+                <label class="f">Rhythmus<select x-model="ed.schedule"><template x-for="s in SCHEDULES" :key="s.id"><option :value="s.id" x-text="s.label" :selected="s.id === ed.schedule"></option></template></select></label>
+              </div>
+              <div class="two">
+                <label class="f">Menge je Einnahme<input type="number" inputmode="decimal" step="any" min="0" x-model.number="ed.dose" :required="ed.schedule !== 'as_needed'"></label>
+                <label class="f">Höchstens (optional)<input type="number" inputmode="decimal" step="any" min="0" x-model.number="ed.dose_max"></label>
+              </div>
+              <div class="two" x-show="ed.schedule === 'every_n_days' || ed.schedule === 'times_per_week'">
+                <label class="f"><span x-text="ed.schedule === 'every_n_days' ? 'Alle … Tage' : '… mal pro Woche'"></span><input type="number" min="1" :max="ed.schedule === 'times_per_week' ? 7 : 31" x-model.number="ed.schedule_n" :required="ed.schedule === 'every_n_days' || ed.schedule === 'times_per_week'"></label>
+                <div></div>
+              </div>
+              <div class="two">
+                <label class="f">Start (Tag 0)<input type="date" x-model="ed.start_date"></label>
+                <label class="f">Bis (optional)<input type="date" x-model="ed.until"></label>
+              </div>
+              <label class="f">Hinweis zur Einnahme<textarea x-model="ed.hint" maxlength="300" placeholder="z. B. nüchtern, mit Wasser"></textarea></label>
+              <label class="tog">Optional (zählt nicht als offen)<input type="checkbox" x-model="ed.optional"></label>
+              <label class="tog">Pausiert<input type="checkbox" x-model="ed.paused"></label>
+            </div>
+          </template>
+          <div class="two">
+            <label class="f">Vorrat jetzt<input type="number" inputmode="decimal" step="any" x-model="ed.stock" placeholder="leer = nicht zählen"></label>
+            <label class="f">Packungsgröße<input type="number" inputmode="decimal" step="any" min="0" x-model="ed.pack_size"></label>
+          </div>
+          <div class="two">
+            <label class="f">Nachkauf-Hinweis (Tage)<input type="number" min="0" max="90" x-model.number="ed.reorder_days"></label>
+            <label class="f">Shop-Link<input type="url" x-model="ed.url" maxlength="500" placeholder="https://"></label>
+          </div>
+          <p class="msg" x-show="edErr" x-text="edErr" style="margin-top:12px"></p>
+          <div class="btn-row" x-show="ed.id || ed.product_id">
+            <button class="btn red small" type="button" x-show="!edConfirm" @click="edConfirm = true" x-text="ed.id ? 'Aus dem Plan nehmen' : 'Produkt löschen'"></button>
+            <template x-if="edConfirm"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="hint" x-text="ed.id ? 'Nur diesen Planeintrag löschen? Verlauf bleibt.' : 'Produkt samt Plan und Verlauf löschen?'"></span>
+              <button class="btn red small" type="button" @click="deleteEdit()">Löschen</button>
+              <button class="btn ghost small" type="button" @click="edConfirm = false">Abbrechen</button>
+            </div></template>
+          </div>
+        </div>
+      </template>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgEdit.close()">Abbrechen</button><button class="btn" type="submit" :disabled="busy > 0">Sichern</button></div>
+  </form>
+</dialog>
+
+<!-- ===================== Dialog: Nachgefüllt ===================== -->
+<dialog x-ref="dlgRefill" aria-labelledby="rfTitle">
+  <form class="dlg" @submit.prevent="saveRefill()" x-show="rf">
+    <div class="dlg-h"><h3 id="rfTitle" x-text="rf ? rf.p.name + ' nachgefüllt' : ''"></h3>
+      <button class="icon-btn" type="button" @click="$refs.dlgRefill.close()" aria-label="Schließen" x-html="IC.close"></button></div>
+    <div class="dlg-b">
+      <template x-if="rf"><div>
+        <label class="f"><span x-text="'Neu dazu (' + rf.p.unit + ')'"></span><input type="number" inputmode="decimal" step="any" min="0" x-model.number="rf.add" required></label>
+        <p class="hint" style="margin-top:8px" x-text="'Danach: ' + fmtNum((+rf.p.stock || 0) + (+rf.add || 0)) + ' ' + rf.p.unit"></p>
+      </div></template>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgRefill.close()">Abbrechen</button><button class="btn" type="submit">Hinzufügen</button></div>
+  </form>
+</dialog>
+
+<!-- ===================== Dialog: Laborwert ===================== -->
+<dialog x-ref="dlgLab" aria-labelledby="lbTitle">
+  <form class="dlg" @submit.prevent="saveLab()" x-show="lb">
+    <div class="dlg-h"><h3 id="lbTitle" x-text="lb?.test ? lb.test.name : 'Laborwert eintragen'"></h3>
+      <button class="icon-btn" type="button" @click="$refs.dlgLab.close()" aria-label="Schließen" x-html="IC.close"></button></div>
+    <div class="dlg-b">
+      <template x-if="lb"><div>
+        <template x-if="lb.test">
+          <div>
+            <p class="hint" style="margin-top:8px" x-text="refText(lb.test) + (lb.test.note ? ' · ' + lb.test.note : '')"></p>
+            <div x-html="chartable(lb.test) ? sparkline(lb.test, true) : ''" class="lab" style="padding:0"></div>
+            <template x-for="v in valuesOf(lb.test).slice().reverse()" :key="v.id">
+              <div class="row"><div class="nm"><b x-text="(v.value_num != null ? fmtNum(v.value_num) : v.value_text) + ' ' + (lb.test.unit || '')"></b><span x-text="longDate(v.measured_on) + (v.note ? ' · ' + v.note : '')"></span></div>
+                <button class="btn small ghost" type="button" @click="deleteLabValue(v)">Löschen</button></div>
+            </template>
+          </div>
+        </template>
+        <template x-if="!lb.test">
+          <div>
+            <label class="f">Labortest<select x-model="lb.test_id"><option value="">Neuer Test …</option><template x-for="t in labTests" :key="t.id"><option :value="t.id" x-text="t.name"></option></template></select></label>
+            <template x-if="!lb.test_id"><div>
+              <div class="two"><label class="f">Name<input type="text" x-model="lb.name" maxlength="120" required></label><label class="f">Code<input type="text" x-model="lb.code" maxlength="20" required placeholder="z. B. FERRIT"></label></div>
+              <div class="two"><label class="f">Einheit<input type="text" x-model="lb.unit" maxlength="20"></label><label class="f">Referenz von–bis<span style="display:flex;gap:6px"><input type="number" step="any" x-model="lb.ref_low" aria-label="untere Grenze"><input type="number" step="any" x-model="lb.ref_high" aria-label="obere Grenze"></span></label></div>
+            </div></template>
+          </div>
+        </template>
+        <h3 style="margin-top:16px;font-size:15px" x-show="lb.test">Neuer Wert</h3>
+        <div class="two">
+          <label class="f">Datum<input type="date" x-model="lb.date" required></label>
+          <label class="f">Wert<input type="text" inputmode="decimal" x-model="lb.value" maxlength="40" required placeholder="z. B. 12,6 oder <0,10"></label>
+        </div>
+        <p class="msg" x-show="lbErr" x-text="lbErr" style="margin-top:12px"></p>
+      </div></template>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgLab.close()">Schließen</button><button class="btn" type="submit" :disabled="busy > 0">Wert sichern</button></div>
+  </form>
+</dialog>
+
+<!-- ===================== Dialog: Import ===================== -->
+<dialog x-ref="dlgImport" aria-labelledby="imTitle">
+  <div class="dlg" x-show="imp">
+    <div class="dlg-h"><h3 id="imTitle">Plan importieren</h3>
+      <button class="icon-btn" type="button" @click="$refs.dlgImport.close()" aria-label="Schließen" x-html="IC.close"></button></div>
+    <div class="dlg-b">
+      <template x-if="imp"><div>
+        <p style="margin-top:10px" x-text="imp.summary"></p>
+        <p class="hint" style="margin-top:8px" x-show="imp.json.disclaimer" x-text="imp.json.disclaimer"></p>
+        <p class="msg" x-show="imp.error" x-text="imp.error" style="margin-top:12px"></p>
+        <p class="msg ok" x-show="imp.done" x-text="imp.done" style="margin-top:12px"></p>
+      </div></template>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" type="button" @click="$refs.dlgImport.close()" x-text="imp?.done ? 'Fertig' : 'Abbrechen'"></button>
+      <button class="btn" type="button" x-show="!imp?.done" :disabled="busy > 0 || !imp?.json?.products" @click="runImport()" x-text="busy > 0 ? 'Importiere …' : 'Importieren'"></button></div>
+  </div>
+</dialog>
+
+<div class="toast fade-enter" :class="toastMsg?.warn && 'warn'" x-show="toastMsg" x-cloak role="status" aria-live="polite" x-text="toastMsg?.text"></div>
+
+<script>
+  // ================================================================
+  // Datum (immer lokale Zeit, nie UTC)
+  // ================================================================
+  const pad = n => String(n).padStart(2, '0');
+  const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmt = (s, o) => new Intl.DateTimeFormat('de-DE', o).format(fromISO(s));
+  const addDays = (iso, n) => { const d = fromISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
+  const diffDays = (a, b) => Math.round((fromISO(b) - fromISO(a)) / 864e5);   // b - a in Kalendertagen
+  const weekStart = iso => addDays(iso, -((fromISO(iso).getDay() + 6) % 7));
+  const isOffline = e => !navigator.onLine || /fetch|network|load failed|timeout/i.test(String(e?.message || e));
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  function pulse(el) {
+    if (!el) return;
+    el.classList.remove('did'); void el.offsetWidth; el.classList.add('did');
+    el.addEventListener('animationend', () => el.classList.remove('did'), { once: true });
+  }
+  // Passwort gegen HaveIBeenPwned prüfen (nur die ersten 5 Zeichen des SHA-1 verlassen den Browser)
+  async function pwnedCount(password) {
+    try {
+      const hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password));
+      const hex = [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const res = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5), { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) return 0;
+      const line = (await res.text()).split('\n').find(l => l.startsWith(hex.slice(5) + ':'));
+      return line ? parseInt(line.split(':')[1], 10) || 0 : 0;
+    } catch (e) { return 0; }
+  }
+  const emptySettings = () => ({ slots: DEFAULT_SLOTS.map(s => ({ ...s })), rules: [], followups: [], info: {} });
+
+  function microTrack() {
+    return {
+      sb: null,
+      view: 'loading',            // loading | auth | noaccess | app
+      dark: document.documentElement.classList.contains('dark'),
+      user: null,
+      IC, SCHEDULES, LAB_STATUS, WD, OVER: ['today', 'stock', 'hist'],
+      fromISO, addDays,
+      menuOpen: false,
+      me: { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null },
+      authMode: 'login',
+      form: { email: '', password: '' },
+      auth: { busy: false, error: '', info: '' },
+      bootMsg: 'MicroTrack wird geladen …', bootFail: false, booted: false,
+
+      tab: 'today',
+      wide: matchMedia('(min-width: 768px)').matches,
+      day: toISO(new Date()),
+      histN: 14,
+      labAll: false,
+      now: Date.now(),            // für Abstands-Hinweise, läuft jede Minute weiter
+      loading: false,
+      busy: 0, syncErr: false, lastSync: null,
+      products: [], plan: [], intakes: [], settings: emptySettings(), labTests: [], labValues: [],
+      slotDraft: [],
+      doseSel: {},                // gewählte Menge je Plan (vor dem Abhaken)
+      ed: null, edErr: '', edConfirm: false,
+      rf: null, lb: null, lbErr: '', imp: null,
+      toastMsg: null, toastTimer: null,
+
+      // ------------------------------------------------------------
+      // Start
+      // ------------------------------------------------------------
+      async init() {
+        window.mtReady = true;
+        const bootTimer = setTimeout(() => this.bootWatch(), 8000);
+        this.$watch('view', v => { if (v !== 'loading') clearTimeout(bootTimer); });
+        if (!window.supabase) { clearTimeout(bootTimer); this.bootFailed(); return; }
+        this.sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        this.sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'PASSWORD_RECOVERY') { this.user = session?.user ?? null; this.switchAuth('recover'); this.view = 'auth'; return; }
+          if (event === 'SIGNED_OUT') { this.reset(); return; }
+          if (event === 'SIGNED_IN' && session && this.user?.id !== session.user.id) { this.user = session.user; setTimeout(() => this.checkAccess(), 0); }
+        });
+        let session = null;
+        try { ({ data: { session } } = await withTimeout(this.sb.auth.getSession(), 10000)); }
+        catch (e) { this.bootFailed(); return; }
+        if (this.view !== 'loading' || this.booted) return;
+        this.booted = true;
+        if (session && this.authMode !== 'recover') { this.user = session.user; await this.checkAccess(); }
+        else if (this.authMode !== 'recover') this.view = 'auth';
+
+        // Breite: ab 768 px Übersicht mit Spalten, darunter Tabs; Profil nur am Handy
+        const mq = matchMedia('(min-width: 768px)');
+        mq.addEventListener('change', e => { this.wide = e.matches; if (e.matches && this.tab === 'profile') this.tab = 'today'; });
+        try { const t = sessionStorage.getItem('microtrack-tab'); if (t && (t !== 'profile' || !this.wide)) this.tab = t; } catch (_) {}
+        this.$watch('tab', t => { try { sessionStorage.setItem('microtrack-tab', t); } catch (_) {} window.scrollTo({ top: 0 }); });
+
+        window.addEventListener('storage', e => {
+          if (e.key !== 'overall-theme' || !e.newValue) return;
+          this.dark = e.newValue === 'dark'; document.documentElement.classList.toggle('dark', this.dark);
+        });
+        setInterval(() => { this.now = Date.now(); }, 60000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible' || this.view !== 'app') return;
+          const t = this.todayISO(); if (this.day > t || (this.now && toISO(new Date(this.now)) !== t)) this.day = t;
+          this.now = Date.now(); this.loadAll();
+        });
+      },
+      async bootWatch() {
+        if (this.view !== 'loading') return;
+        this.bootMsg = 'Das dauert gerade länger als sonst …';
+        try {
+          const { data } = await withTimeout(this.sb.auth.getSession(), 6000);
+          if (this.view !== 'loading' || this.booted) return;
+          this.booted = true;
+          if (data.session) { this.user = data.session.user; await this.checkAccess(); } else this.view = 'auth';
+        } catch (e) { this.bootFailed(); }
+      },
+      bootFailed() { if (this.view !== 'loading') return; this.bootMsg = 'MicroTrack startet gerade nicht. Bitte neu laden.'; this.bootFail = true; },
+      reset() {
+        this.user = null; this.menuOpen = false;
+        this.me = { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null };
+        this.products = []; this.plan = []; this.intakes = []; this.settings = emptySettings(); this.labTests = []; this.labValues = [];
+        this.tab = 'today'; this.form.password = ''; this.switchAuth('login'); this.view = 'auth';
+      },
+      toggleTheme() {
+        this.dark = !this.dark;
+        document.documentElement.classList.toggle('dark', this.dark);
+        try { localStorage.setItem('overall-theme', this.dark ? 'dark' : 'light'); } catch (_) {}
+      },
+      roleLabel: r => ({ admin: 'Admin', member: 'Mitglied', guest: 'Gast' })[r] || r,
+
+      // Name, Profilbild und App-Rolle aus dem gemeinsamen Konto
+      async loadMe() {
+        const fallback = this.user.email.split('@')[0];
+        const [{ data: p }, { data: role }] = await withTimeout(Promise.all([
+          this.sb.from('overall_profiles').select('display_name, avatar_path').eq('id', this.user.id).maybeSingle(),
+          this.sb.rpc('overall_app_role', { p_app: APP_ID }),
+        ]), 10000);
+        const name = p?.display_name || fallback;
+        let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0;
+        let photo = null;
+        if (p?.avatar_path) { const { data } = await this.sb.storage.from('avatars').createSignedUrl(p.avatar_path, 3600); photo = data?.signedUrl || null; }
+        this.me = { name, photo, role: role || null, initials: name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?', color: AVATAR_COLORS[h % AVATAR_COLORS.length] };
+      },
+      async checkAccess() {
+        this.loadMe().catch(e => { if (!isOffline(e)) console.error(e); });
+        let data, error;
+        try { ({ data, error } = await withTimeout(this.sb.rpc('microtrack_is_member'), 10000)); } catch (e) { error = e; }
+        if (error) {
+          if (isOffline(error) && this.view === 'loading') { this.bootMsg = 'Keine Verbindung zum Server. Bitte neu laden.'; this.bootFail = true; return; }
+          if (!isOffline(error)) console.error(error);
+        }
+        if (data !== true) { this.view = 'noaccess'; return; }
+        this.view = 'app';
+        await this.loadAll();
+      },
+
+      // Kontomenü (Kopf am Desktop, Profil-Seite am Handy)
+      menuHtml(page) {
+        const m = this.me, it = (href, ic, label, extra = '') => `<a class="pm-item" href="${href}" role="menuitem">${IC[ic]}${label}${extra}</a>`;
+        return `<div class="pm-head"><span class="pm-ava" style="background:${esc(m.color)}">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.initials)}</span>
+          <div><b>${esc(m.name)}</b><small>${esc(this.user?.email)}</small>${m.role ? `<span class="pm-role">${esc(this.roleLabel(m.role))}</span>` : ''}</div></div>
+          ${it('/', 'home', 'Dashboard')}
+          ${this.view === 'app' ? `<button class="pm-item" type="button" role="menuitem" data-act="plan">${IC.list}Plan &amp; Einstellungen</button>` : ''}
+          ${it(ACCOUNT_URL, 'gear', 'Kontoeinstellungen')}
+          ${m.role === 'admin' ? it(ADMIN_URL, 'shield', 'Admin-Einstellungen', '<small>nur Admins</small>') : ''}
+          ${this.view === 'app' ? `<button class="pm-item" type="button" role="menuitem" data-act="export">${IC.download}Daten sichern<small>JSON</small></button>` : ''}
+          <div class="pm-sep"></div>
+          <button class="pm-item danger" type="button" role="menuitem" data-act="out">${IC.out}Abmelden</button>`;
+      },
+
+      // ------------------------------------------------------------
+      // Anmeldung
+      // ------------------------------------------------------------
+      switchAuth(mode) { this.authMode = mode; this.auth.error = ''; this.auth.info = ''; },
+      async submitAuth() {
+        this.auth.busy = true; this.auth.error = ''; this.auth.info = '';
+        try {
+          if (this.authMode === 'login') {
+            const { error } = await this.sb.auth.signInWithPassword({ email: this.form.email, password: this.form.password });
+            if (error) throw error;
+          } else if (this.authMode === 'reset') {
+            const { error } = await this.sb.auth.resetPasswordForEmail(this.form.email, { redirectTo: location.origin + location.pathname });
+            if (error) throw error;
+            this.auth.info = 'Wenn ein Konto existiert, ist der Link unterwegs.';
+          } else {
+            const leaks = await pwnedCount(this.form.password);
+            if (leaks) throw new Error(`Dieses Passwort ist aus Datenlecks bekannt (${leaks.toLocaleString('de-DE')}× gefunden). Bitte wähle ein anderes.`);
+            const { error } = await this.sb.auth.updateUser({ password: this.form.password });
+            if (error) throw error;
+            this.form.password = ''; this.switchAuth('login'); await this.checkAccess();
+          }
+        } catch (e) {
+          const m = e?.message || String(e);
+          this.auth.error = /invalid login credentials/i.test(m) ? 'E-Mail oder Passwort stimmen nicht.'
+            : /rate limit/i.test(m) ? 'Zu viele Versuche. Bitte warte einen Moment.'
+            : isOffline(e) ? 'Keine Verbindung. Bist du online?' : m;
+        } finally { this.auth.busy = false; }
+      },
+      async signOut() { await this.sb.auth.signOut(); },
+
+      // ------------------------------------------------------------
+      // Laden & Speichern
+      // ------------------------------------------------------------
+      syncLevel() { return this.syncErr ? 'error' : this.busy > 0 ? 'pending' : ''; },
+      toast(text, warn = false) {
+        clearTimeout(this.toastTimer); this.toastMsg = { text, warn };
+        this.toastTimer = setTimeout(() => { this.toastMsg = null; }, warn ? 6000 : 3000);
+      },
+      // Jeder Datenbank-Aufruf läuft hier durch: Timeout, Sync-Punkt, verständliche Fehlermeldung
+      async q(promise, ms = 12000) {
+        this.busy++;
+        try {
+          const res = await withTimeout(promise, ms);
+          if (res.error) throw res.error;
+          this.syncErr = false; this.lastSync = new Date();
+          return res;
+        } catch (e) {
+          this.syncErr = true;
+          if (!isOffline(e)) console.error(e);
+          this.toast(isOffline(e) ? 'Keine Verbindung – nicht gespeichert.' : 'Fehler: ' + (e.message || e), true);
+          throw e;
+        } finally { this.busy--; }
+      },
+      async loadAll() {
+        this.loading = true;
+        const since = addDays(this.todayISO(), -62);
+        try {
+          const [pr, pl, it, st, lt, lv] = await Promise.all([
+            this.q(this.sb.from('microtrack_products').select('*').order('sort').order('name')),
+            this.q(this.sb.from('microtrack_plan').select('*').order('sort').order('created_at')),
+            this.q(this.sb.from('microtrack_intakes').select('*').gte('taken_on', since).order('taken_at')),
+            this.q(this.sb.from('microtrack_settings').select('*').maybeSingle()),
+            this.q(this.sb.from('microtrack_lab_tests').select('*').order('sort').order('name')),
+            this.q(this.sb.from('microtrack_lab_values').select('*').order('measured_on')),
+          ]);
+          this.products = pr.data || []; this.plan = pl.data || []; this.intakes = it.data || [];
+          this.labTests = lt.data || []; this.labValues = lv.data || [];
+          this.setSettings(st.data);
+        } catch (_) { /* Meldung kam schon */ }
+        this.loading = false;
+      },
+      async saveSettings(patch) {
+        const row = { user_id: this.user.id, ...patch };
+        const { data } = await this.q(this.sb.from('microtrack_settings').upsert(row, { onConflict: 'user_id' }).select().single());
+        this.setSettings(data);
+      },
+      setSettings(d) {
+        this.settings = d ? { ...emptySettings(), ...d, info: d.info || {} } : emptySettings();
+        this.slotDraft = JSON.parse(JSON.stringify(this.settings.slots || []));
+      },
+
+      // ------------------------------------------------------------
+      // Hilfen für die Anzeige
+      // ------------------------------------------------------------
+      todayISO() { void this.now; return toISO(new Date()); },
+      show(sec) { return this.wide ? this.OVER.includes(this.tab) : this.tab === sec; },
+      longDate: iso => fmt(iso, { day: 'numeric', month: 'long', year: 'numeric' }),
+      shortDate: iso => fmt(iso, { day: 'numeric', month: 'short' }),
+      hm: d => d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '',
+      fmtNum: n => n == null || n === '' ? '' : Number(n).toLocaleString('de-DE', { maximumFractionDigits: 2 }),
+      short: s => String(s || '').replace(/^(Doppelherz|Mivolis|ESN)( system)?\s+/i, '').replace(/\s+(Tabletten|Kapseln|Mini-Tabletten)\b.*$/i, '').slice(0, 28),
+      headline() {
+        const d = fmt(this.todayISO(), { weekday: 'long', day: 'numeric', month: 'long' });
+        if (!this.plan.length) return d;
+        const p = this.prog(); return d + (this.isAnchorDay(this.todayISO()) ? ' · ' + this.anchorLabel() : '') + ` · ${p.done} von ${p.total} genommen`;
+      },
+      prod(id) { return this.products.find(p => p.id === id); },
+      prodByExt(ext) { return this.products.find(p => p.ext_id === ext); },
+      prodName(p) { return this.prod(p.product_id)?.name || '?'; },
+      allSlots() {
+        const s = (this.settings.slots || []).slice();
+        return s.sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
+      },
+      slotLabel(id) { return this.allSlots().find(s => s.id === id)?.label || (id === 'any' ? 'Jederzeit' : id); },
+      slotTone(s) { const h = +(s.time || '').slice(0, 2); return !s.time ? '' : h < 10 ? 'am' : h < 17 ? 'meal' : 'pm'; },
+      slotIcon(s) { const h = +(s.time || '').slice(0, 2); return !s.time ? IC.bolt : h < 10 ? IC.sunrise : h < 17 ? IC.cup : IC.moon; },
+      condText(p) {
+        const c = p.conditions || {}, out = [];
+        if (c.empty_stomach) out.push('nüchtern');
+        if (c.with) out.push('mit ' + c.with);
+        if (c.with_food) out.push(c.with_food === true || c.with_food === 'Mahlzeit' ? 'zur Mahlzeit' : /ig$/.test(c.with_food) ? `zu ${c.with_food}em Essen` : 'zu ' + c.with_food);
+        if (c.note) out.push(c.note);
+        return out;
+      },
+      unitText(p, n) { const pr = this.prod(p.product_id); return this.fmtNum(n) + ' ' + (pr?.unit || ''); },
+      schedText(p) {
+        return { daily: 'täglich', every_n_days: p.schedule_n === 2 ? 'jeden 2. Tag' : `alle ${p.schedule_n} Tage`,
+                 times_per_week: `${p.schedule_n}× pro Woche`, as_needed: 'bei Bedarf' }[p.schedule];
+      },
+      rowSub(p) {
+        const out = [this.unitText(p, this.curDose(p)), ...this.condText(p)];
+        if (p.schedule === 'times_per_week') out.push(`${this.weekCount(p, this.day)} von ${p.schedule_n} diese Woche`);
+        if (p.schedule === 'every_n_days') out.push(this.schedText(p));
+        if (p.optional) out.push('optional');
+        if (p.until) out.push('bis ' + fmt(p.until, { day: '2-digit', month: '2-digit', year: 'numeric' }));
+        const i = this.intakeOf(p, this.day); if (i) out.push(this.hm(new Date(i.taken_at)));
+        return out.join(' · ');
+      },
+      planSub(p) { return [p.dose ? this.unitText(p, p.dose) + (p.dose_max > p.dose ? '–' + this.fmtNum(p.dose_max) : '') : null, this.schedText(p), ...this.condText(p),
+        p.start_date ? 'ab ' + this.shortDate(p.start_date) : null, p.until ? 'bis ' + this.shortDate(p.until) : null].filter(Boolean).join(' · '); },
+      planGroups() {
+        const out = this.allSlots().map(s => ({ label: s.label + (s.time ? ' · ' + s.time : ''), items: this.plan.filter(p => p.slot === s.id && p.schedule !== 'as_needed') }));
+        const known = new Set(this.allSlots().map(s => s.id));
+        out.push({ label: 'Weitere', items: this.plan.filter(p => !known.has(p.slot) && p.schedule !== 'as_needed') });
+        out.push({ label: 'Bei Bedarf', items: this.plan.filter(p => p.schedule === 'as_needed') });
+        return out.filter(g => g.items.length);
+      },
+
+      // ------------------------------------------------------------
+      // Fälligkeit
+      // ------------------------------------------------------------
+      intakeOf(p, d) { return this.intakes.find(i => i.plan_id === p.id && i.taken_on === d); },
+      taken(p) { return !!this.intakeOf(p, this.day); },
+      weekCount(p, d) { const w = weekStart(d), e = addDays(w, 6); return this.intakes.filter(i => i.plan_id === p.id && i.taken_on >= w && i.taken_on <= e).length; },
+      active(p, d) { return !p.paused && (!p.start_date || d >= p.start_date || p.schedule === 'every_n_days') && (!p.until || d <= p.until); },
+      dueOn(p, d) {
+        if (!this.active(p, d)) return false;
+        switch (p.schedule) {
+          case 'daily': return true;
+          case 'every_n_days': return !!p.start_date && d >= p.start_date && diffDays(p.start_date, d) % (p.schedule_n || 1) === 0;
+          case 'times_per_week': return !!this.intakeOf(p, d) || this.weekCount(p, d) < (p.schedule_n || 1);
+          default: return false;
+        }
+      },
+      // „Eisentag“: Plan mit Rhythmus alle n Tage
+      anchorPlan() { return this.plan.find(p => p.schedule === 'every_n_days' && p.start_date && !p.paused); },
+      isAnchorDay(d) { const a = this.anchorPlan(); return !!a && this.dueOn(a, d); },
+      anchorLabel() { return this.short(this.prodName(this.anchorPlan())).split(' ')[0] + 'tag'; },
+      needsStart() { return this.plan.filter(p => p.schedule === 'every_n_days' && !p.start_date && !p.paused); },
+      groups() {
+        const due = this.plan.filter(p => p.schedule !== 'as_needed' && this.dueOn(p, this.day));
+        const slots = this.allSlots(), known = new Set(slots.map(s => s.id));
+        const g = slots.map(s => ({ slot: s, items: due.filter(p => p.slot === s.id) })).filter(x => x.items.length || x.slot.time);
+        const rest = due.filter(p => !known.has(p.slot));
+        if (rest.length) g.push({ slot: { id: '_rest', label: 'Weitere', time: '' }, items: rest });
+        // Leere Fenster nur als dünne Markierung zwischen zwei gefüllten anzeigen
+        return g.filter((x, i) => x.items.length || (g.slice(0, i).some(y => y.items.length) && g.slice(i + 1).some(y => y.items.length)));
+      },
+      prog() {
+        const due = this.plan.filter(p => p.schedule !== 'as_needed' && !p.optional && this.dueOn(p, this.day));
+        return { total: due.length, done: due.filter(p => this.taken(p)).length };
+      },
+      progText() {
+        const p = this.prog(), pre = this.isAnchorDay(this.day) ? this.anchorLabel() + ' · ' : '';
+        if (!p.total) return pre + 'Heute nichts fällig';
+        if (p.done === p.total) return pre + 'Alles genommen';
+        const n = p.total - p.done; return pre + `noch ${n} ${n === 1 ? 'Einnahme' : 'Einnahmen'} offen`;
+      },
+      needed() { return this.plan.filter(p => p.schedule === 'as_needed' && !p.paused); },
+      neededToday(p) { return this.intakes.filter(i => !i.plan_id && i.product_id === p.product_id && i.taken_on === this.day); },
+      neededSub(p) {
+        const t = this.neededToday(p), c = p.conditions || {};
+        const out = [this.slotLabel(p.slot) !== p.slot ? this.slotLabel(p.slot) : null, c.with_food ? 'nur zu einer Mahlzeit' : null, c.constraint || null];
+        if (t.length) out.unshift(`heute ${t.length}× (${t.map(i => this.hm(new Date(i.taken_at))).join(', ')})`);
+        return out.filter(Boolean).join(' · ');
+      },
+      curDose(p) { const i = this.intakeOf(p, this.day); return i ? +i.amount : (this.doseSel[p.id] ?? +p.dose); },
+      doseSteps(p) { const out = []; for (let n = +p.dose; n <= +p.dose_max + 1e-9 && out.length < 6; n += +p.dose) out.push(n); return out; },
+      slotNotes(g) {
+        const out = new Set();
+        for (const p of g.items) { const c = p.conditions || {}; if (c.dose_rule && p.dose_max) out.add(c.dose_rule); if (c.alt_slot && !this.taken(p)) out.add(`Ausweichen: ${c.alt_slot.time}${c.alt_slot.condition ? ', ' + c.alt_slot.condition : ''}.`); }
+        const by = new Map();
+        for (const b of this.blocks()) if (b.text && g.items.some(p => p.product_id === b.from)) by.set(b.from, (by.get(b.from) || []).concat(b));
+        for (const [pid, bs] of by) out.add(`${this.short(this.prod(pid)?.name)} um ${this.hm(bs[0].at)}: ` + this.joinBlocks(bs).join(' · ') + '.');
+        return [...out];
+      },
+
+      // ------------------------------------------------------------
+      // Regeln: Abstände ab der echten Einnahmezeit
+      // ------------------------------------------------------------
+      blocks() {
+        const out = [], d = this.day;
+        const timeOf = pid => { const t = this.intakes.filter(i => i.product_id === pid && i.taken_on === d).map(i => new Date(i.taken_at)); return t.length ? new Date(Math.max(...t)) : null; };
+        for (const r of this.settings.rules || []) {
+          const a = this.prodByExt(r.a); if (!a) continue;
+          const ta = timeOf(a.id);
+          if (r.type === 'before_food' && ta) {
+            const u = new Date(+ta + (r.minutes || 0) * 6e4);
+            out.push({ key: r.id || 'bf', from: a.id, at: ta, until: u, words: ['Essen'] });
+          }
+          if (r.type !== 'min_gap') continue;
+          const ms = (r.hours || 0) * 36e5, words = [];
+          for (const b of [].concat(r.b || [])) {
+            const pb = this.prodByExt(b);
+            if (pb) {
+              if (ta) out.push({ key: r.id + b, from: a.id, at: ta, target: pb.id, until: new Date(+ta + ms), words: [this.short(pb.name).split(' ')[0]] });
+              const tb = timeOf(pb.id); if (tb) out.push({ key: r.id + b + 'r', from: pb.id, at: tb, target: a.id, until: new Date(+tb + ms), words: [this.short(a.name).split(' ')[0]] });
+            } else words.push(b);
+          }
+          if (ta && words.length) out.push({ key: r.id, from: a.id, at: ta, until: new Date(+ta + ms), words });
+        }
+        for (const b of out) if (b.words) b.text = true;
+        return out;
+      },
+      // Gleiche Uhrzeit zusammenfassen: „Kaffee, Tee, Milch ab 09:04“
+      joinBlocks(bs) {
+        const m = new Map(); for (const b of bs) { const k = this.hm(b.until); m.set(k, [...new Set((m.get(k) || []).concat(b.words || []))]); }
+        return [...m].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([t, w]) => w.join(', ') + ' ab ' + t);
+      },
+      activeBlocks() {
+        if (this.day !== this.todayISO()) return [];
+        // Nur Lebensmittel/Getränke als Chip (Produkte stehen direkt an ihrer Zeile)
+        return this.joinBlocks(this.blocks().filter(b => b.text && !b.target && b.until > this.now)).map(t => ({ key: t, text: t }));
+      },
+      blockUntil(productId) {
+        if (this.day !== this.todayISO()) return null;
+        const u = this.blocks().filter(b => b.target === productId && b.until > this.now).map(b => +b.until);
+        return u.length ? new Date(Math.max(...u)) : null;
+      },
+      // Zeitstempel für eine Einnahme: heute jetzt, an früheren Tagen die Uhrzeit des Zeitfensters
+      stampFor(p) {
+        if (this.day === this.todayISO()) return new Date().toISOString();
+        const t = this.allSlots().find(s => s.id === p.slot)?.time || '12:00', [h, m] = t.split(':').map(Number);
+        const d = fromISO(this.day); d.setHours(h, m); return d.toISOString();
+      },
+
+      // ------------------------------------------------------------
+      // Abhaken
+      // ------------------------------------------------------------
+      async toggle(p, el) {
+        pulse(el);
+        const ex = this.intakeOf(p, this.day), pr = this.prod(p.product_id);
+        if (ex) {
+          this.intakes = this.intakes.filter(i => i.id !== ex.id); if (pr?.stock != null) pr.stock = +pr.stock + +ex.amount;
+          try { await this.q(this.sb.from('microtrack_intakes').delete().eq('id', ex.id)); }
+          catch (_) { this.intakes.push(ex); if (pr?.stock != null) pr.stock = +pr.stock - +ex.amount; }
+          return;
+        }
+        const warn = this.blockUntil(p.product_id);
+        const row = { user_id: this.user.id, product_id: p.product_id, plan_id: p.id, taken_on: this.day, taken_at: this.stampFor(p), amount: this.curDose(p) };
+        const tmp = { ...row, id: 'tmp' + Math.random() }; this.intakes.push(tmp);
+        if (pr?.stock != null) pr.stock = +pr.stock - +row.amount;
+        try {
+          const { data } = await this.q(this.sb.from('microtrack_intakes').insert(row).select().single());
+          this.intakes = this.intakes.map(i => i.id === tmp.id ? data : i);
+          if (warn) this.toast(`Hinweis: ${this.short(pr.name)} eigentlich erst ab ${this.hm(warn)} (Abstand).`, true);
+        } catch (_) { this.intakes = this.intakes.filter(i => i.id !== tmp.id); if (pr?.stock != null) pr.stock = +pr.stock + +row.amount; }
+      },
+      async setDose(p, n) {
+        this.doseSel[p.id] = n;
+        const ex = this.intakeOf(p, this.day); if (!ex || +ex.amount === n) return;
+        const pr = this.prod(p.product_id), old = +ex.amount;
+        ex.amount = n; if (pr?.stock != null) pr.stock = +pr.stock - (n - old);
+        try { await this.q(this.sb.from('microtrack_intakes').update({ amount: n }).eq('id', ex.id)); }
+        catch (_) { ex.amount = old; if (pr?.stock != null) pr.stock = +pr.stock + (n - old); }
+      },
+      async takeNeeded(p, el) {
+        pulse(el);
+        const pr = this.prod(p.product_id), warn = this.blockUntil(p.product_id);
+        const row = { user_id: this.user.id, product_id: p.product_id, plan_id: null, taken_on: this.day, taken_at: this.stampFor(p), amount: +p.dose || 1 };
+        try {
+          const { data } = await this.q(this.sb.from('microtrack_intakes').insert(row).select().single());
+          this.intakes.push(data); if (pr?.stock != null) pr.stock = +pr.stock - row.amount;
+          this.toast(warn ? `Notiert. Hinweis: eigentlich erst ab ${this.hm(warn)} (Abstand).` : `${this.short(pr.name)} notiert.`, !!warn);
+        } catch (_) {}
+      },
+      async undoNeeded(p) {
+        const t = this.neededToday(p); const ex = t[t.length - 1]; if (!ex) return;
+        const pr = this.prod(p.product_id);
+        try {
+          await this.q(this.sb.from('microtrack_intakes').delete().eq('id', ex.id));
+          this.intakes = this.intakes.filter(i => i.id !== ex.id); if (pr?.stock != null) pr.stock = +pr.stock + +ex.amount;
+        } catch (_) {}
+      },
+      async setStart(p, d) {
+        try { await this.q(this.sb.from('microtrack_plan').update({ start_date: d }).eq('id', p.id)); p.start_date = d; this.toast('Start gesetzt: ' + this.longDate(d)); } catch (_) {}
+      },
+
+      // ------------------------------------------------------------
+      // Vorrat
+      // ------------------------------------------------------------
+      perDay(prodId) {
+        const t = this.todayISO();
+        return this.plan.filter(p => p.product_id === prodId && !p.paused && p.schedule !== 'as_needed' && p.dose && (!p.until || p.until >= t))
+          .reduce((s, p) => s + +p.dose * ({ daily: 1, every_n_days: 1 / (p.schedule_n || 1), times_per_week: (p.schedule_n || 1) / 7 })[p.schedule], 0);
+      },
+      stockInfo(pr) {
+        const per = this.perDay(pr.id), st = pr.stock == null ? null : Math.max(0, +pr.stock);
+        const days = per > 0 && st != null ? Math.floor(st / per + 1e-9) : null;
+        return { per, st, days };
+      },
+      stockRows() {
+        return this.products.filter(p => !p.archived).map(p => {
+          const { per, st, days } = this.stockInfo(p);
+          const low = days != null && days <= p.reorder_days;
+          const end = days != null ? addDays(this.todayISO(), days) : null;
+          return { p, days, cls: days == null ? '' : days <= Math.min(2, p.reorder_days) ? 'crit' : low ? 'low' : '',
+            daysText: st == null ? 'nicht gezählt' : days == null ? this.fmtNum(st) + ' ' + p.unit : days + (days === 1 ? ' Tag' : ' Tage'),
+            pct: st == null ? 0 : Math.max(3, Math.min(100, Math.round(st / (+p.pack_size || st || 1) * 100))),
+            amount: st == null ? 'bei Bedarf' : `${this.fmtNum(st)}${p.pack_size ? ' von ' + this.fmtNum(p.pack_size) : ''} ${p.unit}${per ? ' · ' + this.fmtNum(per) + ' pro Tag' : ''}`,
+            until: end ? 'leer ca. ' + fmt(end, { weekday: 'short', day: 'numeric', month: 'numeric' }) : '' };
+        }).sort((a, b) => (a.days ?? 1e9) - (b.days ?? 1e9) || a.p.name.localeCompare(b.p.name));
+      },
+      lowStock() { return this.stockRows().filter(s => s.cls === 'low' || s.cls === 'crit'); },
+      async copyShopping() {
+        const txt = 'Einkaufsliste MicroTrack\n' + this.lowStock().map(s => `- ${s.p.name}${s.p.brand ? ' (' + s.p.brand + ')' : ''}${s.p.url ? ' ' + s.p.url : ''}`).join('\n');
+        try { await navigator.clipboard.writeText(txt); this.toast('Einkaufsliste kopiert.'); } catch (_) { this.toast('Kopieren nicht möglich.', true); }
+      },
+      openRefill(p) { this.rf = { p, add: +p.pack_size || 0 }; this.$refs.dlgRefill.showModal(); },
+      async saveRefill() {
+        const p = this.rf.p, nv = (+p.stock || 0) + (+this.rf.add || 0);
+        try { await this.q(this.sb.from('microtrack_products').update({ stock: nv }).eq('id', p.id)); p.stock = nv; this.$refs.dlgRefill.close(); this.toast(p.name + ': ' + this.fmtNum(nv) + ' ' + p.unit); } catch (_) {}
+      },
+
+      // ------------------------------------------------------------
+      // Verlauf
+      // ------------------------------------------------------------
+      histDays() { const t = this.todayISO(), out = []; for (let i = this.histN - 1; i >= 0; i--) out.push(addDays(t, -i)); return out; },
+      histPlans() { return this.plan.filter(p => p.schedule !== 'as_needed'); },
+      createdOn(p) { return toISO(new Date(p.created_at)); },
+      cell(p, d) {
+        const t = this.todayISO();
+        if (this.intakeOf(p, d)) return 'y';
+        if (d > t || d < this.createdOn(p) || p.optional || p.schedule === 'times_per_week' || !this.dueOn(p, d)) return 'n';
+        return d === t ? 'o' : 'x';
+      },
+      adherence() {
+        let due = 0, ok = 0; const t = this.todayISO();
+        for (const p of this.histPlans()) for (const d of this.histDays()) {
+          if (p.optional || p.schedule === 'times_per_week' || d < this.createdOn(p) || !this.dueOn(p, d)) continue;
+          const y = !!this.intakeOf(p, d); if (d === t && !y) continue; due++; if (y) ok++;
+        }
+        return due ? Math.round(ok / due * 100) : null;
+      },
+      streak() {
+        const t = this.todayISO(), plans = this.histPlans().filter(p => !p.optional && p.schedule !== 'times_per_week');
+        if (!plans.length) return 0;
+        const first = plans.map(p => this.createdOn(p)).sort()[0];
+        const complete = d => plans.every(p => d < this.createdOn(p) || !this.dueOn(p, d) || !!this.intakeOf(p, d));
+        let n = 0, d = complete(t) ? t : addDays(t, -1);
+        while (d >= first && n < 60 && complete(d)) { n++; d = addDays(d, -1); }
+        return n;
+      },
+      mostMissed() {
+        let best = null, max = 0;
+        for (const p of this.histPlans()) { const m = this.histDays().filter(d => this.cell(p, d) === 'x').length; if (m > max) { max = m; best = p; } }
+        return best ? this.short(this.prodName(best)) : null;
+      },
+
+      // ------------------------------------------------------------
+      // Termine
+      // ------------------------------------------------------------
+      followups() {
+        const t = this.todayISO(), start = this.anchorPlan()?.start_date;
+        return (this.settings.followups || []).map((f, i) => {
+          const title = f.type === 'lab' ? 'Kontrolle: ' + (f.tests || []).slice(0, 3).join(', ') + ((f.tests || []).length > 3 ? ' …' : '') : (f.text || 'Termin');
+          let when = '', soon = false, from = null, to = null;
+          if (f.offset_weeks_from_start) {
+            const [a, b] = [].concat(f.offset_weeks_from_start);
+            if (start) { from = addDays(start, a * 7); to = addDays(start, (b ?? a) * 7); when = `${this.shortDate(from)} – ${this.longDate(to)} (${a}–${b ?? a} Wochen nach Start)`; }
+            else when = `${a}–${b ?? a} Wochen nach dem Start (Start noch nicht gesetzt)`;
+          } else if (f.date_approx) { from = f.date_approx.length === 7 ? f.date_approx + '-01' : f.date_approx; to = from; when = 'ca. ' + fmt(from, { month: 'long', year: 'numeric' }); }
+          else when = f.type === 'doctor' ? 'Arzttermin, noch offen' : '';
+          if (f.done_on) { when = 'erledigt am ' + this.longDate(f.done_on); }
+          else soon = f.type === 'doctor' ? false : !!from && diffDays(t, from) <= 21;
+          return { i, title, when, soon, done: !!f.done_on };
+        });
+      },
+      async followupDone(i, done) {
+        const f = JSON.parse(JSON.stringify(this.settings.followups || []));
+        if (!f[i]) return; if (done) f[i].done_on = this.todayISO(); else delete f[i].done_on;
+        try { await this.saveSettings({ followups: f }); } catch (_) {}
+      },
+
+      // ------------------------------------------------------------
+      // Laborwerte
+      // ------------------------------------------------------------
+      valuesOf(t) { return this.labValues.filter(v => v.test_id === t.id); },
+      latest(t) { const v = this.valuesOf(t); return v[v.length - 1] || null; },
+      latestText(t) { const v = this.latest(t); return v ? (v.value_num != null ? this.fmtNum(v.value_num) : v.value_text) : '–'; },
+      labStatus(t) {
+        const v = this.latest(t); if (!v) return null; if (v.status) return v.status;
+        if (v.value_num == null) return null;
+        if (t.ref_low != null && +v.value_num < +t.ref_low) return 'low';
+        if (t.ref_high != null && +v.value_num > +t.ref_high) return 'high';
+        return t.ref_low != null || t.ref_high != null ? 'ok' : null;
+      },
+      labsSorted() { return this.labTests.slice().sort((a, b) => (LAB_ORDER.indexOf(this.labStatus(a)) + 1 || 99) - (LAB_ORDER.indexOf(this.labStatus(b)) + 1 || 99) || a.sort - b.sort); },
+      refText(t) {
+        if (t.ref_low != null && t.ref_high != null) return `Referenz ${this.fmtNum(t.ref_low)}–${this.fmtNum(t.ref_high)}`;
+        if (t.ref_low != null) return `Referenz ≥ ${this.fmtNum(t.ref_low)}`;
+        if (t.ref_high != null) return `Referenz ≤ ${this.fmtNum(t.ref_high)}`;
+        return t.ref_text ? 'Referenz ' + t.ref_text : 'ohne Referenz';
+      },
+      chartable(t) { return this.valuesOf(t).some(v => v.value_num != null) && (t.ref_low != null || t.ref_high != null || this.valuesOf(t).filter(v => v.value_num != null).length > 1); },
+      labsShown() { return this.labAll ? this.labsSorted() : this.labsSorted().filter(t => !['ok', null, 'info'].includes(this.labStatus(t))); },
+      // Kleiner Verlauf mit Referenzband (grün), Punkte = Messwerte
+      sparkline(t, big) {
+        const vs = this.valuesOf(t).filter(v => v.value_num != null); if (!vs.length) return '';
+        const W = 300, H = big ? 90 : 56, P = 6, nums = vs.map(v => +v.value_num);
+        // Skala: Messwerte + Referenz; nur „≤ x“ beginnt bei 0; sehr weite Bänder oben kappen
+        let lo = Math.min(...nums, t.ref_low ?? (t.ref_high != null ? 0 : Infinity));
+        let hi = Math.max(...nums, Math.min(t.ref_high ?? -Infinity, Math.max(...nums, t.ref_low ?? 0) * 1.6));
+        if (lo === hi) { lo -= 1; hi += 1; }
+        const pad2 = (hi - lo) * .12; lo -= pad2; hi += pad2;
+        const y = v => P + (H - 2 * P) * (1 - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo));
+        const x = i => vs.length === 1 ? W / 2 : P + (W - 2 * P) * i / (vs.length - 1);
+        const bandTop = y(t.ref_high ?? hi), bandBot = y(t.ref_low ?? lo);
+        const pts = vs.map((v, i) => `${x(i).toFixed(1)},${y(+v.value_num).toFixed(1)}`).join(' ');
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Verlauf ${esc(t.name)}" style="height:${H}px">`
+          + (t.ref_low != null || t.ref_high != null ? `<rect class="band" x="0" y="${bandTop.toFixed(1)}" width="${W}" height="${Math.max(1, bandBot - bandTop).toFixed(1)}" rx="4"/>` : '')
+          + (vs.length > 1 ? `<polyline class="line" points="${pts}"/>` : '')
+          + vs.map((v, i) => `<circle class="pt" cx="${x(i).toFixed(1)}" cy="${y(+v.value_num).toFixed(1)}" r="3.5"/>`).join('') + '</svg>';
+      },
+      openLab(t) { this.lbErr = ''; this.lb = { test: t, test_id: t?.id || '', date: this.todayISO(), value: '', name: '', code: '', unit: '', ref_low: '', ref_high: '' }; this.$refs.dlgLab.showModal(); },
+      async saveLab() {
+        const l = this.lb; this.lbErr = '';
+        const raw = String(l.value).trim(), num = /^-?\d+([.,]\d+)?$/.test(raw) ? +raw.replace(',', '.') : null;
+        if (!raw) { this.lbErr = 'Bitte einen Wert eingeben.'; return; }
+        try {
+          let testId = l.test_id;
+          if (!testId) {
+            const { data } = await this.q(this.sb.from('microtrack_lab_tests').insert({ user_id: this.user.id, code: l.code.trim().toUpperCase(), name: l.name.trim(), unit: l.unit || null,
+              ref_low: l.ref_low === '' ? null : +l.ref_low, ref_high: l.ref_high === '' ? null : +l.ref_high, sort: this.labTests.length }).select().single());
+            this.labTests.push(data); testId = data.id;
+          }
+          const { data: v } = await this.q(this.sb.from('microtrack_lab_values').upsert({ user_id: this.user.id, test_id: testId, measured_on: l.date,
+            value_num: num, value_text: num == null ? raw : null, status: null }, { onConflict: 'test_id,measured_on' }).select().single());
+          this.labValues = this.labValues.filter(x => x.id !== v.id && !(x.test_id === v.test_id && x.measured_on === v.measured_on)).concat(v).sort((a, b) => a.measured_on < b.measured_on ? -1 : 1);
+          this.toast('Laborwert gespeichert.'); l.value = '';
+          if (!l.test) this.$refs.dlgLab.close();
+        } catch (e) { this.lbErr = /duplicate|unique/i.test(e.message || '') ? 'Diesen Code gibt es schon.' : 'Nicht gespeichert.'; }
+      },
+      async deleteLabValue(v) {
+        try { await this.q(this.sb.from('microtrack_lab_values').delete().eq('id', v.id)); this.labValues = this.labValues.filter(x => x.id !== v.id); } catch (_) {}
+      },
+
+      // ------------------------------------------------------------
+      // Supplement anlegen / bearbeiten
+      // ------------------------------------------------------------
+      openEdit(p) {
+        const pr = p ? this.prod(p.product_id) : null;
+        this.edErr = ''; this.edConfirm = false;
+        this.ed = { id: p?.id || null, product_id: pr?.id || null, withPlan: true,
+          name: pr?.name || '', brand: pr?.brand || '', unit: pr?.unit || 'Tablette', url: pr?.url || '',
+          stock: pr?.stock ?? '', pack_size: pr?.pack_size ?? '', reorder_days: pr?.reorder_days ?? 7,
+          slot: p?.slot || this.allSlots()[0]?.id || 'wake', dose: p?.dose ?? 1, dose_max: p?.dose_max ?? '', schedule: p?.schedule || 'daily', schedule_n: p?.schedule_n ?? 2,
+          start_date: p?.start_date || '', until: p?.until || '', optional: !!p?.optional, paused: !!p?.paused, hint: p?.conditions?.note || '' };
+        this.$refs.dlgEdit.showModal();
+      },
+      openEditProduct(pr) {
+        const p = this.plan.find(x => x.product_id === pr.id);
+        if (p) return this.openEdit(p);
+        this.openEdit(null); Object.assign(this.ed, { product_id: pr.id, withPlan: false, name: pr.name, brand: pr.brand || '', unit: pr.unit, url: pr.url || '',
+          stock: pr.stock ?? '', pack_size: pr.pack_size ?? '', reorder_days: pr.reorder_days });
+      },
+      async saveEdit() {
+        const e = this.ed; this.edErr = '';
+        const nz = v => v === '' || v == null ? null : +v;
+        const prodRow = { user_id: this.user.id, name: e.name.trim(), brand: e.brand.trim() || null, unit: e.unit.trim(), url: e.url.trim() || null,
+          stock: nz(e.stock), pack_size: nz(e.pack_size), reorder_days: +e.reorder_days || 0 };
+        try {
+          let pid = e.product_id;
+          if (pid) { const { data } = await this.q(this.sb.from('microtrack_products').update(prodRow).eq('id', pid).select().single()); this.products = this.products.map(x => x.id === pid ? data : x); }
+          else { const { data } = await this.q(this.sb.from('microtrack_products').insert({ ...prodRow, sort: this.products.length }).select().single()); this.products.push(data); pid = data.id; e.product_id = pid; }
+          if (e.withPlan) {
+            const old = this.plan.find(x => x.id === e.id);
+            const cond = { ...(old?.conditions || {}) }; if (e.hint.trim()) cond.note = e.hint.trim(); else delete cond.note;
+            const planRow = { user_id: this.user.id, product_id: pid, slot: e.slot, schedule: e.schedule,
+              dose: nz(e.dose), dose_max: nz(e.dose_max), schedule_n: ['every_n_days', 'times_per_week'].includes(e.schedule) ? +e.schedule_n || 1 : null,
+              start_date: e.start_date || null, until: e.until || null, optional: e.optional, paused: e.paused, conditions: cond };
+            if (e.id) { const { data } = await this.q(this.sb.from('microtrack_plan').update(planRow).eq('id', e.id).select().single()); this.plan = this.plan.map(x => x.id === e.id ? data : x); }
+            else { const { data } = await this.q(this.sb.from('microtrack_plan').insert({ ...planRow, sort: this.plan.length }).select().single()); this.plan.push(data); }
+          }
+          this.$refs.dlgEdit.close(); this.toast('Gespeichert.');
+        } catch (err) { this.edErr = 'Nicht gespeichert: bitte Angaben prüfen.'; }
+      },
+      async deleteEdit() {
+        const e = this.ed;
+        try {
+          if (e.id) { await this.q(this.sb.from('microtrack_plan').delete().eq('id', e.id)); this.plan = this.plan.filter(x => x.id !== e.id); }
+          else { await this.q(this.sb.from('microtrack_products').delete().eq('id', e.product_id)); this.products = this.products.filter(x => x.id !== e.product_id); this.plan = this.plan.filter(x => x.product_id !== e.product_id); this.intakes = this.intakes.filter(x => x.product_id !== e.product_id); }
+          this.$refs.dlgEdit.close(); this.toast('Gelöscht.');
+        } catch (_) {}
+      },
+      async saveSlots(el) {
+        const slots = this.slotDraft.map(s => ({ id: s.id, label: (s.label || '').trim() || 'Fenster', time: s.time || null }));
+        try { await this.saveSettings({ slots }); pulse(el); this.toast('Zeitfenster gespeichert.'); } catch (_) {}
+      },
+
+      // ------------------------------------------------------------
+      // Import (supplements.json, Schema 1.0) und Sicherung
+      // ------------------------------------------------------------
+      async readImport(ev) {
+        const file = ev.target.files?.[0]; ev.target.value = ''; if (!file) return;
+        let json = null, error = '';
+        try { json = JSON.parse(await file.text()); } catch (_) { error = 'Die Datei ist kein gültiges JSON.'; }
+        if (json && !Array.isArray(json.products)) error = 'In der Datei fehlt die Liste „products“.';
+        const n = k => Array.isArray(json?.[k]) ? json[k].length : 0;
+        this.imp = { json: json || {}, error, done: '',
+          summary: json ? `${n('products')} Produkte, ${n('intake_plan')} Planeinträge, ${n('time_slots')} Zeitfenster, ${n('rules')} Regeln, ${n('followups')} Termine, ${n('labs')} Laborwerte.` : '' };
+        this.$refs.dlgImport.showModal();
+      },
+      async runImport() {
+        const j = this.imp.json, uid = this.user.id; this.imp.error = '';
+        try {
+          // 1. Produkte (nach ext_id); neue starten mit voller Packung, bestehender Vorrat bleibt
+          const have = new Map(this.products.filter(p => p.ext_id).map(p => [p.ext_id, p]));
+          const base = p => ({ user_id: uid, ext_id: String(p.id).slice(0, 40), name: String(p.name || p.id).slice(0, 120), brand: p.brand || null, unit: String(p.unit || 'Stück').slice(0, 30),
+            url: /^https:\/\//i.test(p.url || '') ? p.url : null, price_eur: p.price_eur ?? null, ingredients: Array.isArray(p.ingredients) ? p.ingredients : [],
+            pack_size: p.pack_size || null, reorder_days: p.reorder_before_days ?? 7, note: p.note || null });
+          const fresh = j.products.filter(p => !have.has(String(p.id))).map((p, i) => ({ ...base(p), stock: p.pack_size || null, sort: this.products.length + i }));
+          const upd = j.products.filter(p => have.has(String(p.id))).map(p => ({ ...base(p), id: have.get(String(p.id)).id }));
+          if (fresh.length) await this.q(this.sb.from('microtrack_products').insert(fresh));
+          if (upd.length) await this.q(this.sb.from('microtrack_products').upsert(upd, { onConflict: 'id' }));
+          const { data: prods } = await this.q(this.sb.from('microtrack_products').select('*').order('sort').order('name'));
+          const byExt = new Map(prods.map(p => [p.ext_id, p]));
+
+          // 2. Einstellungen: Zeitfenster, Regeln, Termine, Profil/Befunde
+          const slots = Array.isArray(j.time_slots) && j.time_slots.length ? j.time_slots.map(s => ({ id: String(s.id), label: s.label, time: s.default_time || null })) : this.settings.slots;
+          const oldF = this.settings.followups || [];
+          const followups = (j.followups || []).map(f => ({ ...f, done_on: oldF.find(o => o.id && o.id === f.id)?.done_on }));
+          await this.saveSettings({ slots, rules: j.rules || [], followups,
+            info: { disclaimer: j.disclaimer || null, profile: j.profile || null, findings: j.findings || [], not_supplemented: j.not_supplemented || [], generated: j.generated || null } });
+
+          // 3. Plan: je Produkt + Zeitfenster aktualisieren oder anlegen
+          const { data: curPlan } = await this.q(this.sb.from('microtrack_plan').select('*'));
+          for (const [i, e] of (j.intake_plan || []).entries()) {
+            const pr = byExt.get(String(e.product_id)); if (!pr) continue;
+            const sch = e.schedule?.type || 'daily', slot = String(e.slot || 'any');
+            const cond = {}; for (const k of ['empty_stomach', 'with', 'with_food', 'alt_slot', 'dose_rule', 'constraint', 'reason']) if (e[k] != null) cond[k] = e[k];
+            const old = curPlan.find(p => p.product_id === pr.id && p.slot === slot) || curPlan.find(p => p.product_id === pr.id);
+            const row = { user_id: uid, product_id: pr.id, slot, schedule: sch, schedule_n: e.schedule?.n ?? null,
+              dose: e.dose ?? (sch === 'as_needed' ? null : 1), dose_max: e.dose_max ?? null, until: e.until || null, optional: !!e.optional, sort: i,
+              start_date: (sch === 'every_n_days' ? j.start_date : null) || old?.start_date || null,
+              conditions: { ...(old?.conditions?.note ? { note: old.conditions.note } : {}), ...cond } };
+            if (old) await this.q(this.sb.from('microtrack_plan').update(row).eq('id', old.id));
+            else await this.q(this.sb.from('microtrack_plan').insert(row));
+          }
+
+          // 4. Laborwerte: Test je Code, Messwerte je Datum (Status am letzten Wert)
+          let nv = 0;
+          if (Array.isArray(j.labs) && j.labs.length) {
+            const tests = j.labs.map((l, i) => ({ user_id: uid, code: String(l.code).slice(0, 20), name: String(l.name).slice(0, 120), unit: l.unit || null,
+              ref_low: l.ref_low ?? null, ref_high: l.ref_high ?? null, ref_text: l.ref_text || null, note: l.note || null, sort: i }));
+            const { data: tRows } = await this.q(this.sb.from('microtrack_lab_tests').upsert(tests, { onConflict: 'user_id,code' }).select('id, code'));
+            const tid = new Map(tRows.map(t => [t.code, t.id])), vals = [];
+            for (const l of j.labs) {
+              const dates = Object.keys(l.values || {}).sort();
+              for (const d of dates) {
+                const v = l.values[d], isNum = typeof v === 'number';
+                vals.push({ user_id: uid, test_id: tid.get(String(l.code).slice(0, 20)), measured_on: d, value_num: isNum ? v : null, value_text: isNum ? null : String(v).slice(0, 40),
+                  status: d === dates[dates.length - 1] ? (l.status || null) : null });
+              }
+            }
+            if (vals.length) await this.q(this.sb.from('microtrack_lab_values').upsert(vals, { onConflict: 'test_id,measured_on' }));
+            nv = vals.length;
+          }
+          await this.loadAll();
+          this.imp.done = `Fertig: ${j.products.length} Produkte, ${(j.intake_plan || []).length} Planeinträge, ${(j.labs || []).length} Labortests mit ${nv} Werten.`
+            + (this.needsStart().length ? ' Tipp: Bei „alle n Tage“ unter Heute den Start setzen.' : '');
+        } catch (e) { this.imp.error = 'Import abgebrochen: ' + (e.message || e) + '. Bereits übernommene Teile bleiben; ein erneuter Import ergänzt den Rest.'; await this.loadAll(); }
+      },
+      exportJson() {
+        const data = { app: 'microtrack', exported: new Date().toISOString(), products: this.products, plan: this.plan, intakes: this.intakes, settings: this.settings, lab_tests: this.labTests, lab_values: this.labValues };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        a.download = `microtrack-${this.todayISO()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      },
+    };
+  }
+
+  // Menüknöpfe (im per x-html erzeugten Kontomenü)
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const app = Alpine.$data(document.body);
+    if (b.dataset.act === 'out') app.signOut();
+    if (b.dataset.act === 'export') app.exportJson();
+    if (b.dataset.act === 'plan') app.tab = 'plan';
+  });
+  // Falls die App gar nicht startet (z. B. Alpine oder supabase-js nicht geladen): nach 8 s „Neu laden“ anbieten
+  setTimeout(() => {
+    const l = document.getElementById('loadView');
+    if (window.mtReady || !l || getComputedStyle(l).display === 'none') return;
+    document.getElementById('loadMsg').textContent = 'MicroTrack startet gerade nicht. Bitte neu laden.';
+    const b = document.getElementById('loadRetry'); b.removeAttribute('x-cloak'); b.style.display = '';
+  }, 8000);
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
+</body>
+</html>
