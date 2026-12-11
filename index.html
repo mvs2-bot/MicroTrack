@@ -232,6 +232,7 @@
     .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 14px; color: var(--ink); }
     .tog input { width: 22px; height: 22px; accent-color: var(--p1); }
+    .tog .in.tm { width: 120px; height: auto; }
 
     /* Knöpfe */
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 16px; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px;
@@ -747,6 +748,21 @@
           </div>
         </div>
         <div class="card">
+          <h3>Erinnerungen</h3>
+          <p class="hint" x-text="pushHint()"></p>
+          <label class="tog" x-show="push.sup">Auf diesem Gerät<input type="checkbox" :checked="push.on" :disabled="push.busy" @change="pushToggle($event.target)"></label>
+          <div x-show="push.on" x-cloak>
+            <div class="group-label">Zur Uhrzeit des Zeitfensters</div>
+            <template x-for="s in allSlots().filter(s => s.time)" :key="s.id">
+              <label class="tog"><span x-text="s.label + ' · ' + s.time"></span><input type="checkbox" :checked="!push.s.slots_off.includes(s.id)" @change="pushSlot(s.id, $event.target.checked)"></label>
+            </template>
+            <div class="group-label">Extras</div>
+            <label class="tog">Kaffee, Tee, Essen wieder frei<input type="checkbox" x-model="push.s.free_enabled" @change="savePush()"></label>
+            <label class="tog">Abends an Offenes erinnern<input type="checkbox" x-model="push.s.late_enabled" @change="savePush()"></label>
+            <label class="tog" x-show="push.s.late_enabled">Uhrzeit<input class="in tm" type="time" x-model="push.s.late_time" @change="savePush()"></label>
+          </div>
+        </div>
+        <div class="card">
           <h3>Plan importieren</h3>
           <p class="hint">Datei <b>supplements.json</b> (Schema 1.0): Produkte, Zeitfenster, Plan, Regeln, Termine, Befunde und Laborwerte. Vorhandene Einträge werden aktualisiert, der Vorrat bleibt.</p>
           <div class="btn-row">
@@ -925,6 +941,7 @@
   const addDays = (iso, n) => { const d = fromISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
   const diffDays = (a, b) => Math.round((fromISO(b) - fromISO(a)) / 864e5);   // b - a in Kalendertagen
   const weekStart = iso => addDays(iso, -((fromISO(iso).getDay() + 6) % 7));
+  const b64ToBytes = s => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const isOffline = e => !navigator.onLine || /fetch|network|load failed|timeout/i.test(String(e?.message || e));
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -971,6 +988,7 @@
       busy: 0, syncErr: false, lastSync: null,
       products: [], plan: [], intakes: [], settings: emptySettings(), labTests: [], labValues: [],
       slotDraft: [],
+      push: { sup: false, on: false, busy: false, denied: false, s: { slots_off: [], free_enabled: false, late_enabled: false, late_time: '21:00' } },
       doseSel: {},                // gewählte Menge je Plan (vor dem Abhaken)
       ed: null, edErr: '', edConfirm: false,
       rf: null, lb: null, lbErr: '', imp: null,
@@ -1136,19 +1154,22 @@
         this.loading = true;
         const since = addDays(this.todayISO(), -62);
         try {
-          const [pr, pl, it, st, lt, lv] = await Promise.all([
+          const [pr, pl, it, st, lt, lv, ps] = await Promise.all([
             this.q(this.sb.from('microtrack_products').select('*').order('sort').order('name')),
             this.q(this.sb.from('microtrack_plan').select('*').order('sort').order('created_at')),
             this.q(this.sb.from('microtrack_intakes').select('*').gte('taken_on', since).order('taken_at')),
             this.q(this.sb.from('microtrack_settings').select('*').maybeSingle()),
             this.q(this.sb.from('microtrack_lab_tests').select('*').order('sort').order('name')),
             this.q(this.sb.from('microtrack_lab_values').select('*').order('measured_on')),
+            this.q(this.sb.from('microtrack_push_settings').select('*').maybeSingle()),
           ]);
+          if (ps.data) this.push.s = { ...ps.data, slots_off: ps.data.slots_off || [], late_time: String(ps.data.late_time || '21:00').slice(0, 5) };
           this.products = pr.data || []; this.plan = pl.data || []; this.intakes = it.data || [];
           this.labTests = lt.data || []; this.labValues = lv.data || [];
           this.setSettings(st.data);
         } catch (_) { /* Meldung kam schon */ }
         this.loading = false;
+        this.pushInit();
       },
       async saveSettings(patch) {
         const row = { user_id: this.user.id, ...patch };
@@ -1590,6 +1611,70 @@
       },
 
       // ------------------------------------------------------------
+      // Push-Erinnerungen (Server: Edge Function microtrack-push, Cron alle 5 min)
+      // ------------------------------------------------------------
+      async pushInit() {
+        this.push.sup = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        if (!this.push.sup) return;
+        this.push.denied = Notification.permission === 'denied';
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sub = reg && await reg.pushManager.getSubscription();
+          this.push.on = !!sub;
+          if (sub) await this.pushSave(sub);   // Gerät dem aktuellen Konto zuordnen
+        } catch (_) {}
+      },
+      pushHint() {
+        const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (!this.push.sup) return ios ? 'Am iPhone gehen Erinnerungen nur in der installierten App: „Teilen → Zum Home-Bildschirm“, dann hier einschalten.'
+          : 'Dieser Browser unterstützt keine Push-Benachrichtigungen.';
+        if (this.push.denied) return 'Benachrichtigungen sind blockiert. Erlaube sie in den Einstellungen des Browsers bzw. Systems.';
+        return this.push.on ? 'Push kommt zur Uhrzeit, wenn im Fenster noch etwas offen ist. Sperrt ein Abstand etwas, wartet sie bis zum Ende.'
+          : 'Push zur Uhrzeit jedes Zeitfensters, solange dort noch etwas offen ist.';
+      },
+      async pushSave(sub) {
+        const { endpoint, keys } = sub.toJSON();
+        await this.q(this.sb.rpc('microtrack_save_push_subscription', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth }));
+      },
+      // Direkt aus dem Klick heraus (Safari fragt sonst nicht nach der Erlaubnis)
+      async pushToggle(el) {
+        this.push.busy = true;
+        try {
+          if (el.checked) {
+            if (await Notification.requestPermission() !== 'granted') { this.push.denied = Notification.permission === 'denied'; throw new Error('Benachrichtigungen wurden nicht erlaubt.'); }
+            const reg = await navigator.serviceWorker.ready;
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+              const { publicKey } = await withTimeout(fetch(SUPABASE_URL + '/functions/v1/microtrack-push').then(r => r.json()), 12000);
+              if (!publicKey) throw new Error('Push ist auf dem Server noch nicht eingerichtet.');
+              sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+            }
+            await this.pushSave(sub);
+            await this.savePush(true);
+            this.push.on = true; this.toast('Erinnerungen an diesem Gerät an.');
+          } else {
+            const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+            if (sub) { await this.q(this.sb.from('microtrack_push_subscriptions').delete().eq('endpoint', sub.endpoint)); await sub.unsubscribe(); }
+            this.push.on = false; this.toast('Erinnerungen an diesem Gerät aus.');
+          }
+        } catch (e) {
+          el.checked = this.push.on;
+          if (e?.message && !this.toastMsg) this.toast(e.message, true);
+        } finally { this.push.busy = false; }
+      },
+      pushSlot(id, on) {
+        const off = this.push.s.slots_off.filter(x => x !== id);
+        this.push.s.slots_off = on ? off : off.concat(id);
+        this.savePush();
+      },
+      async savePush(quiet = false) {
+        const s = this.push.s, row = { user_id: this.user.id, enabled: true, slots_off: s.slots_off, free_enabled: !!s.free_enabled,
+          late_enabled: !!s.late_enabled, late_time: s.late_time || '21:00', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin' };
+        try { await this.q(this.sb.from('microtrack_push_settings').upsert(row, { onConflict: 'user_id' })); if (!quiet) this.toast('Erinnerungen gespeichert.'); }
+        catch (e) { if (quiet) throw e; }
+      },
+
+      // ------------------------------------------------------------
       // Import (supplements.json, Schema 1.0) und Sicherung
       // ------------------------------------------------------------
       async readImport(ev) {
@@ -1686,7 +1771,15 @@
     document.getElementById('loadMsg').textContent = 'MicroTrack startet gerade nicht. Bitte neu laden.';
     const b = document.getElementById('loadRetry'); b.removeAttribute('x-cloak'); b.style.display = '';
   }, 8000);
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    // Tippen auf eine Erinnerung: offenes Fenster springt auf „Heute“ und lädt neu
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data?.type !== 'push-open') return;
+      const app = Alpine.$data(document.body); if (app.view !== 'app') return;
+      app.tab = 'today'; app.day = app.todayISO(); app.loadAll();
+    });
+  }
 </script>
 </body>
 </html>

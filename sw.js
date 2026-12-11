@@ -2,7 +2,7 @@
    - Eigene Dateien: erst Netz (max. 4 s), sonst gespeicherte Version → Updates kommen sofort an
    - Bibliotheken: aus dem Speicher
    - Supabase-Anfragen werden NICHT gespeichert (Gesundheitsdaten bleiben privat). */
-const P="microtrack-",V=P+"v1";
+const P="microtrack-",V=P+"v2";
 const CORE=['./','index.html','shared/ios-nav.js','manifest.json','icon.svg','icon.png','apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/favicon-32.png'];
 const EXTRA=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js","https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"];
 const CDN=/cdn\.jsdelivr\.net/;
@@ -25,3 +25,16 @@ async function handle(r,s){
   try{return await Promise.race([net(),new Promise((_,j)=>setTimeout(j,4000))]);}
   catch(_){return hit||(nav?await c.match('index.html'):null)||Response.error();}
 }
+// Push-Erinnerungen (Edge Function microtrack-push): Titel/Text kommen fertig vom Server
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data.json();}catch(_){}
+  e.waitUntil(self.registration.showNotification(d.title||'MicroTrack',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'microtrack-'+(d.kind||'reminder'),lang:'de'}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil((async()=>{
+    const scope=self.registration.scope;
+    for(const c of await clients.matchAll({type:'window',includeUncontrolled:true}))if(c.url.startsWith(scope)&&'focus' in c){c.postMessage({type:'push-open'});return c.focus();}
+    return clients.openWindow(scope);
+  })());
+});

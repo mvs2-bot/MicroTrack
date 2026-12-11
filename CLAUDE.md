@@ -11,13 +11,13 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - **Repo ist öffentlich: keine persönlichen Daten** (Plan, Laborwerte, Befunde) in Code, Tests oder Doku. Sie kommen nur per In-App-Import in die DB.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v1`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v2`).
 
 ## Dateien
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | komplette App: `<style>`, Konstanten, Markup, Alpine-Komponente `microTrack()` |
-| `sw.js` | Service Worker: eigene Dateien Netz zuerst (4 s), CDN aus Cache, **Supabase nie cachen** |
+| `sw.js` | Service Worker: eigene Dateien Netz zuerst (4 s), CDN aus Cache, **Supabase nie cachen**; Push-Anzeige + Klick (→ Heute) |
 | `manifest.json`, `icon.svg`, `icon.png`, `apple-touch-icon.png`, `icons/` | PWA, Icons (Kapsel auf Bernstein `#d9822b`) |
 | `shared/ios-nav.js` | **Kopie** aus `mvs2-bot.github.io/shared/` – nur dort ändern, dann hierher kopieren |
 
@@ -39,6 +39,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | Verlauf `cell`, `adherence`, `streak`, `mostMissed`; Termine `followups` | `cell(p, d)`, `followups() {` |
 | Labor `labStatus`, `labsShown`, `sparkline` (SVG mit Referenzband), `saveLab` | `sparkline(` |
 | Bearbeiten `openEdit`/`saveEdit`, Zeitfenster `saveSlots`, Import `runImport`, Sicherung `exportJson` | `runImport()` |
+| Push-Erinnerungen: Karte im Plan-Tab, `pushInit`, `pushToggle` (Abo + `microtrack_save_push_subscription`), `savePush` | `pushToggle(` |
 
 ## Supabase-Anbindung
 - Gemeinsames Core-Projekt, supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr). **Schema liegt ausschließlich im Repo `supabase-core`**
@@ -49,6 +50,8 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
   - `microtrack_intakes` – `taken_on` (lokales Datum), `taken_at`, `amount`; Plan-Einnahme max. 1 je Tag, Bedarf mit `plan_id null`. **Trigger bucht den Vorrat** (insert/update/delete); die App spiegelt das nur lokal.
   - `microtrack_settings` – `slots`, `rules`, `followups` (mit `done_on`), `info` (Befunde, nicht ergänzt, Hinweis).
   - `microtrack_lab_tests` (je `code`) + `microtrack_lab_values` (je Datum, `value_num` oder `value_text`, `status`).
+- Push (V1.1, Migration `20261211130000_microtrack_push`): `microtrack_push_settings` (`slots_off`, `free_enabled`, `late_enabled`/`late_time`, `timezone`),
+  `microtrack_push_subscriptions`; Edge Function `microtrack-push` (GET = VAPID-Key, Cron alle 5 min → `microtrack_push_claim`, Text kommt fertig vom Server).
 - RPCs: `microtrack_is_member()`, `overall_app_role(p_app)`. Kachel-KPI im Dashboard: `overall_tile_kpis` → `microtrack: { open, low }`.
 - Import-Format: `supplements.json` Schema 1.0 (products, time_slots, intake_plan, rules, followups, findings, not_supplemented, labs); erneuter Import aktualisiert per `ext_id`/`code`, Vorrat bleibt.
 
