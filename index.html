@@ -119,19 +119,24 @@
     /* ---------------- Karten ---------------- */
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; min-width: 0; }
     .stack { display: grid; gap: 12px; align-content: start; min-width: 0; }
-    .card h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .card h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-m); font-weight: 700; color: var(--ink); line-height: 1.3; }
     .card h3 .ic { color: var(--p1); width: 18px; height: 18px; }
+    /* Kopf-Symbol als 28-px-Kachel wie .grp-h / .slot-ic (TravelBase .bk-ic) */
+    .card-h h3 > span:has(> svg.ic) { flex: 0 0 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--p1-soft); margin-right: 2px; }
+    .card-h h3 > span:has(> svg.ic) .ic { width: 15px; height: 15px; }
     .card-h { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 4px; }
     .card-h h3 { flex: 1; min-width: 0; }
-    .hint { font-size: 12px; color: var(--mute); }
+    .card-h .pbtn { margin-left: auto; }
+    .ltools .pbtn { margin-right: 2px; }
+    .hint { font-size: var(--fs-xs); color: var(--mute); }
     .col-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin: 4px 4px 0; }
     .col-title h2 { font-size: 20px; font-weight: 700; color: var(--ink); }
-    .link { color: var(--p1); font-weight: 600; font-size: 13px; background: none; border: 0; padding: 0; text-decoration: none; }
+    .link { color: var(--p1); font-weight: 600; font-size: var(--fs-s); background: none; border: 0; padding: 0; text-decoration: none; }
     .empty { text-align: center; padding: 28px 16px; }
     .empty p { margin: 6px 0 14px; color: var(--mute); font-size: 13px; }
 
     .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--well); color: var(--text); }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; background: var(--well); color: var(--text); }
     .chip.warn { background: var(--warn-soft); color: var(--warn); }
     .chip.danger { background: var(--danger-soft); color: var(--danger); }
     .chip.ok { background: var(--ok-soft); color: var(--ok); }
@@ -146,15 +151,15 @@
 
     /* Zeitfenster-Karte */
     .slot-h { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
-    .slot-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--well); color: var(--mute); }
-    .slot-ic .ic { width: 17px; height: 17px; }
+    .slot-ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--well); color: var(--mute); }
+    .slot-ic .ic { width: 15px; height: 15px; }
     .slot-ic.am { background: var(--s-am-soft); color: var(--s-am); }
     .slot-ic.meal { background: var(--s-meal-soft); color: var(--s-meal); }
     .slot-ic.pm { background: var(--s-pm-soft); color: var(--s-pm); }
     .slot-h .t { flex: 1; min-width: 0; }
-    .slot-h .t b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.25; }
-    .slot-h .t small { display: block; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
-    .slot-h .time { font-size: 13px; color: var(--mute); }
+    .slot-h .t b { display: block; font-size: var(--fs-m); font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .slot-h .t small { display: block; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+    .slot-h .time { font-size: var(--fs-s); color: var(--mute); }
     .mring { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--p1) calc(var(--v) * 1turn), var(--well) 0); }
     .mring > span { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--card); font-size: 10px; font-weight: 700; color: var(--p1); font-variant-numeric: tabular-nums; }
     .mring.full, .mring.full > span { background: var(--p1); color: var(--on-p1); }
@@ -168,8 +173,8 @@
     .row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--sep); }
     .slot-h + .row, .row.first { border-top: 0; }
     .row .nm { flex: 1; min-width: 0; }
-    .row .nm b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
-    .row .nm span { display: block; font-size: 12px; color: var(--mute); }
+    .row .nm b { display: block; font-size: var(--fs); font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+    .row .nm span { display: block; font-size: var(--fs-xs); color: var(--mute); }
     .row .nm .chip { margin-top: 3px; }
     .row.done .nm b { color: var(--mute); }
     .chk { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; padding: 0; }
@@ -188,6 +193,8 @@
     .grp-h > .gi .ic { width: 15px; height: 15px; }
     .grp-h.buy > .gi { background: var(--warn-soft); color: var(--warn); }
     .grp-h.ok > .gi { background: var(--ok-soft); color: var(--ok); }
+    .grp-h.warn > .gi { background: var(--warn-soft); color: var(--warn); } .grp-h.danger > .gi { background: var(--danger-soft); color: var(--danger); }
+    .grp-h > .chip { flex: none; }
     .grp-h > div { flex: 1; min-width: 0; }
     .grp-h h3 { font-size: var(--fs-m); font-weight: 700; color: var(--ink); line-height: 1.25; letter-spacing: -.01em; }
     .grp-h small { display: block; font-size: var(--fs-xs); color: var(--mute); }
@@ -215,7 +222,7 @@
     .sk.flat { display: flex; align-items: center; gap: 8px; padding-block: 4px; }
     .sk.flat .sk-nm { flex: 1; }
     .c-stock { container-type: inline-size; }
-    .grp-h h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-stock .grp-h h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* schmale Spalte (Tablet quer, MacBook): Stift entfällt, der Name öffnet ohnehin das Bearbeiten */
     @container (max-width: 345px) {
       .sk-f .ib.ed, .sk-f .pbtn .ic { display: none; }
@@ -232,13 +239,13 @@
     .hgrid i.x { background: var(--danger-soft); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--danger) 45%, transparent); }
     .hgrid i.o { background: var(--well); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--p1) 60%, transparent); }
     .hgrid i.n { background: transparent; box-shadow: inset 0 0 0 1px var(--sep); }
-    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; color: var(--mute); }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: var(--fs-xs); color: var(--mute); }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
     .stat { display: flex; flex-direction: column; gap: 6px; background: var(--well); border-radius: var(--radius-s); padding: 10px 12px 11px; min-width: 0; text-align: left; border: 0; }
     .stat b { display: block; font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stat span { font-size: 12px; font-weight: 500; color: var(--mute); line-height: 1.3; }
+    .stat span { font-size: var(--fs-xs); font-weight: 500; color: var(--mute); line-height: 1.3; }
     .stat .si { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--p1-soft); color: var(--p1); }
     .stat .si .ic { width: 16px; height: 16px; }
     .stat.ok .si { background: var(--ok-soft); color: var(--ok); } .stat.warn .si { background: var(--warn-soft); color: var(--warn); } .stat.danger .si { background: var(--danger-soft); color: var(--danger); }
@@ -251,13 +258,14 @@
 
     /* Labor */
     .labs { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-    .lrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 110px) 76px; gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 8px 0;
-      border: 0; border-top: 1px solid var(--sep); background: none; text-align: left; color: inherit; }
-    .lrow.first { border-top: 0; }
+    .lrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 110px) 92px; gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 8px 10px;
+      margin-top: 8px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 12px; background: var(--card); text-align: left; color: inherit; }
+    .lrow.ok { border-left-color: var(--ok); } .lrow.warn { border-left-color: var(--warn); } .lrow.danger { border-left-color: var(--danger); }
+    .lrow .dot { display: none; } /* Status zeigt der Streifen */
     .lrow .n { min-width: 0; }
-    .lrow .n b { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .lrow .n b { display: flex; align-items: center; gap: 6px; font-size: var(--fs); font-weight: 600; color: var(--ink); }
     .lrow .n b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lrow .n small { display: block; font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lrow .n small { display: block; font-size: var(--fs-xs); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--line); }
     .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.danger { background: var(--danger); }
     .rbar { position: relative; height: 6px; border-radius: 3px; background: var(--well); }
@@ -314,7 +322,7 @@
     .plan-row .nm b { display: block; color: var(--ink); font-size: 14px; }
     .plan-row .nm span { font-size: 12px; color: var(--mute); }
     .plan-row .ic { color: var(--mute); width: 16px; height: 16px; }
-    .group-label { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: var(--mute); }
+    .group-label { margin: 12px 0 2px; font-size: var(--fs-xs); font-weight: 600; color: var(--mute); }
     .slot-edit { display: grid; grid-template-columns: minmax(0, 1fr) 122px 51px; gap: 8px; align-items: center; }
     .sedit { padding: 12px 0; border-top: 1px solid var(--sep); }
     .sedit.first { border-top: 0; padding-top: 6px; }
@@ -557,6 +565,7 @@
     shield:  svg('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'),
     out:     svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),
     person:  svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
+    undo:    svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
     edit:    svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
     filter:  svg('<path d="M4 6h16M7 12h10M10 18h4"/>'),
     search:  svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
@@ -740,7 +749,7 @@
           <div class="card fu">
             <div class="slot-ic am" x-html="IC.cal"></div>
             <div><b x-text="prodName(p)"></b><div class="hint" x-text="'Alle ' + p.schedule_n + ' Tage. Ab wann zählen?'"></div></div>
-            <button class="btn small" type="button" @click="setStart(p, day)" x-text="day === todayISO() ? 'Ab heute' : 'Ab ' + shortDate(day)"></button>
+            <button class="pbtn fill" type="button" @click="setStart(p, day)" x-text="day === todayISO() ? 'Ab heute' : 'Ab ' + shortDate(day)"></button>
           </div>
         </template>
 
@@ -781,7 +790,7 @@
 
         <!-- Bei Bedarf -->
         <div class="card" x-show="needed().length">
-          <div class="slot-h"><div class="slot-ic" x-html="IC.bolt"></div><b>Bei Bedarf</b></div>
+          <div class="slot-h"><div class="slot-ic" x-html="IC.bolt"></div><div class="t"><b>Bei Bedarf</b><small>ohne feste Uhrzeit</small></div></div>
           <template x-for="p in needed()" :key="p.id">
             <div class="row">
               <div class="nm">
@@ -789,8 +798,8 @@
                 <span x-text="neededSub(p)"></span>
                 <span class="chip warn" x-show="blockUntil(p.product_id)" x-text="'erst ab ' + hm(blockUntil(p.product_id)) + ' (Abstand)'"></span>
               </div>
-              <button class="btn small ghost" type="button" x-show="neededToday(p).length" @click="undoNeeded(p)" aria-label="Letzte Einnahme zurücknehmen">Zurück</button>
-              <button class="btn small soft" type="button" @click="takeNeeded(p, $el)">Genommen</button>
+              <button class="ib" type="button" x-show="neededToday(p).length" @click="undoNeeded(p)" title="Letzte Einnahme zurücknehmen" aria-label="Letzte Einnahme zurücknehmen" x-html="IC.undo"></button>
+              <button class="pbtn" type="button" @click="takeNeeded(p, $el)"><span x-html="IC.plus"></span>Genommen</button>
             </div>
           </template>
         </div>
@@ -885,7 +894,7 @@
       <section class="stack">
         <div class="col-title"><h2>Laborwerte</h2>
           <div class="ltools">
-            <button class="link" type="button" @click="openLab(null)">+ Wert</button>
+            <button class="pbtn" type="button" @click="openLab(null)"><span x-html="IC.plus"></span>Wert</button>
             <button class="ibtn" type="button" x-show="labTests.length" :aria-pressed="labSOpen || !!labQ" @click="labSOpen = !labSOpen; if (labSOpen) $nextTick(() => $refs.labQ.focus()); else labQ = ''" aria-label="Suchen"><span x-html="IC.search"></span></button>
             <div class="fwrap" x-show="labTests.length" @click.outside="labFOpen = false" @keydown.escape.window="labFOpen = false">
               <button class="ibtn" type="button" :aria-pressed="labFOpen || labFilterN() > 0" :aria-expanded="labFOpen" @click="labFOpen = !labFOpen" aria-label="Filtern"><span x-html="IC.filter"></span><span class="badge" x-show="labFilterN()" x-text="labFilterN()"></span></button>
@@ -919,9 +928,9 @@
           <div class="labs">
             <template x-for="g in labGroups()" :key="g.g">
               <div class="card">
-                <div class="card-h"><h3 x-text="g.g"></h3><span class="chip" x-text="g.n"></span><span class="chip" :class="g.chip[1]" x-text="g.chip[0]"></span></div>
+                <div class="grp-h" :class="g.chip[1]"><span class="gi" x-html="IC.flask"></span><div><h3 x-text="g.g"></h3><small x-text="g.n + (g.n === 1 ? ' Wert' : ' Werte')"></small></div><span class="chip" :class="g.chip[1]" x-text="g.chip[0]"></span></div>
                 <template x-for="(t, i) in g.items" :key="t.id">
-                  <button class="lrow" :class="i === 0 && 'first'" type="button" @click="openLab(t)" :aria-label="t.name + ': ' + latestText(t) + ' ' + (t.unit || '') + ', ' + (LAB_STATUS[labStatus(t)]?.[0] || '')">
+                  <button class="lrow" :class="labTone(t) || 'none'" type="button" @click="openLab(t)" :aria-label="t.name + ': ' + latestText(t) + ' ' + (t.unit || '') + ', ' + (LAB_STATUS[labStatus(t)]?.[0] || '')">
                     <div class="n"><b><i class="dot" :class="labTone(t)"></i><span x-text="t.name"></span></b><small x-text="labSub(t)"></small></div>
                     <div x-html="labBar(t)"></div>
                     <div class="lval"><b x-text="latestText(t)"></b><small><span x-text="t.unit || ''"></span><template x-if="labTrend(t)"><span> · <span class="tr" :class="labTrend(t).cls" x-text="labTrend(t).text"></span></span></template></small></div>
@@ -935,30 +944,30 @@
       <aside class="stack">
         <div class="col-title"><h2>Wichtig</h2></div>
         <div class="card">
-          <div class="card-h"><h3>Kernbefunde</h3><button class="link" type="button" @click="openInfo('finding')">+ Befund</button></div>
+          <div class="card-h"><h3>Kernbefunde</h3><button class="pbtn" type="button" @click="openInfo('finding')"><span x-html="IC.plus"></span>Befund</button></div>
           <p class="hint" x-show="!(settings.info.findings || []).length">Keine Befunde eingetragen.</p>
           <template x-for="(f, i) in settings.info.findings || []" :key="i">
             <div class="finding"><span class="n" x-text="f.priority"></span><div style="flex:1;min-width:0"><b style="color:var(--ink)" x-text="f.topic"></b><div class="hint" x-text="f.text"></div></div>
-              <span class="row" style="border:0;min-height:0;padding:0"><button class="ebtn" type="button" @click="openInfo('finding', i)" :aria-label="'Befund bearbeiten: ' + f.topic" x-html="IC.edit"></button></span></div>
+              <span class="row" style="border:0;min-height:0;padding:0"><button class="ib" type="button" @click="openInfo('finding', i)" :aria-label="'Befund bearbeiten: ' + f.topic" x-html="IC.edit"></button></span></div>
           </template>
         </div>
         <div class="card">
-          <div class="card-h"><h3><span x-html="IC.cal"></span>Kontrolltermine</h3><button class="link" type="button" @click="openInfo('followup')">+ Termin</button></div>
+          <div class="card-h"><h3><span x-html="IC.cal"></span>Kontrolltermine</h3><button class="pbtn" type="button" @click="openInfo('followup')"><span x-html="IC.plus"></span>Termin</button></div>
           <p class="hint" x-show="!followups().length">Keine Termine geplant.</p>
           <template x-for="f in followups()" :key="f.i">
             <div class="row" :class="f.done && 'done'">
               <div class="nm"><b x-text="f.title"></b><span x-text="f.when"></span></div>
-              <button class="ebtn" type="button" @click="openInfo('followup', f.i)" :aria-label="'Termin bearbeiten: ' + f.title" x-html="IC.edit"></button>
+              <button class="ib" type="button" @click="openInfo('followup', f.i)" :aria-label="'Termin bearbeiten: ' + f.title" x-html="IC.edit"></button>
               <button class="chk" type="button" @click="followupDone(f.i, !f.done)" :aria-label="f.title + (f.done ? ' wieder öffnen' : ' als erledigt markieren')"><i x-html="IC.check"></i></button>
             </div>
           </template>
         </div>
         <div class="card">
-          <div class="card-h"><h3>Bewusst nicht ergänzt</h3><button class="link" type="button" @click="openInfo('ns')">+ Eintrag</button></div>
+          <div class="card-h"><h3>Bewusst nicht ergänzt</h3><button class="pbtn" type="button" @click="openInfo('ns')"><span x-html="IC.plus"></span>Eintrag</button></div>
           <p class="hint" x-show="!(settings.info.not_supplemented || []).length">Keine Einträge.</p>
           <template x-for="(n, i) in settings.info.not_supplemented || []" :key="i">
             <div class="finding"><div style="flex:1;min-width:0"><b style="color:var(--ink)" x-text="n.substance"></b><div class="hint" x-text="(n.reason || '') + (n.action ? ' → ' + n.action : '')"></div></div>
-              <span class="row" style="border:0;min-height:0;padding:0"><button class="ebtn" type="button" @click="openInfo('ns', i)" :aria-label="'Bearbeiten: ' + n.substance" x-html="IC.edit"></button></span></div>
+              <span class="row" style="border:0;min-height:0;padding:0"><button class="ib" type="button" @click="openInfo('ns', i)" :aria-label="'Bearbeiten: ' + n.substance" x-html="IC.edit"></button></span></div>
           </template>
         </div>
         <p class="hint" style="margin:0 4px" x-show="settings.info.disclaimer" x-text="settings.info.disclaimer"></p>
@@ -968,7 +977,7 @@
     <!-- ===================== Plan (Einstellungen) ===================== -->
     <div class="cols plan" x-show="tab === 'plan'">
       <section class="stack">
-        <div class="col-title"><h2>Wochenplan</h2><button class="link" type="button" @click="openEdit(null)">+ Supplement</button></div>
+        <div class="col-title"><h2>Wochenplan</h2><button class="pbtn" type="button" @click="openEdit(null)"><span x-html="IC.plus"></span>Supplement</button></div>
         <p class="hint" style="margin:0 4px" x-show="!plan.length">Noch nichts geplant.</p>
 
         <!-- Handy: Wochentag wählen, darunter der Plan dieses Tages -->
@@ -1034,11 +1043,11 @@
           </template>
         </div>
         <div class="card">
-          <div class="card-h"><h3><span x-html="IC.info"></span>Abstände &amp; Regeln</h3><button class="link" type="button" @click="openInfo('rule')">+ Regel</button></div>
+          <div class="card-h"><h3><span x-html="IC.info"></span>Abstände &amp; Regeln</h3><button class="pbtn" type="button" @click="openInfo('rule')"><span x-html="IC.plus"></span>Regel</button></div>
           <p class="hint" x-show="!(settings.rules || []).length">Keine Regeln. Beispiel: Eisen ↔ Kaffee 2 h Abstand.</p>
           <template x-for="(r, i) in settings.rules || []" :key="i">
             <div class="row" :class="i === 0 && 'first'"><div class="nm"><b x-text="ruleText(r)"></b><span x-text="r.reason || ''"></span></div>
-              <button class="ebtn" type="button" @click="openInfo('rule', i)" :aria-label="'Regel bearbeiten: ' + ruleText(r)" x-html="IC.edit"></button></div>
+              <button class="ib" type="button" @click="openInfo('rule', i)" :aria-label="'Regel bearbeiten: ' + ruleText(r)" x-html="IC.edit"></button></div>
           </template>
         </div>
       </section>

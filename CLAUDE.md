@@ -11,7 +11,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - **Repo ist öffentlich: keine persönlichen Daten** (Plan, Laborwerte, Befunde) in Code, Tests oder Doku. Sie kommen nur per In-App-Import in die DB.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v7`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v8`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -67,12 +67,13 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Schriftstufen `--fs-2xs 11.5` · `--fs-xs 12.5` · `--fs-s 13.5` · `--fs 15` · `--fs-m 16` · `--fs-h 17` px (wie TravelBase), am Handy je ~0,5–1 px größer; Eingaben fest 16 px. Neues nur mit diesen Stufen.
 - Aliasse für `ios-nav.js`: `--border`, `--accent`, `--card-hover`, `--muted`. Neue Farben immer in `:root` **und** `.dark`.
 
-## Listen & Knöpfe (Regeln aus TravelBase, zuerst im Vorrat umgesetzt; bei Überarbeitung anderer Bereiche übernehmen)
+## Listen & Knöpfe (Regeln aus TravelBase, gelten in allen Bereichen; neue Teile genauso bauen)
 - Gruppieren statt Endlos-Liste: je Gruppe eine `.card` mit Kopf `.grp-h` (Symbol-Kachel 28 px in Statusfarbe soft, Titel `--fs-m` 700, darunter Anzahl `--fs-xs` grau, Gruppen-Aktion rechts). Leere Gruppen ausblenden.
-- Je Eintrag eine eigene umrandete Karte `.sk` (1 px `--line`, Radius 12, Padding 8–10) mit Statusstreifen links 3 px (`ok`/`low`/`crit` → `--ok`/`--warn`/`--danger`), keine reinen Trennlinien.
+- Einträge mit Status (Vorrat `.sk`, Labor `.lrow`) als eigene umrandete Karte (1 px `--line`, Radius 12, Padding 8–10) mit Statusstreifen links 3 px (`ok`/`low`/`crit` bzw. `ok`/`warn`/`danger`), kein extra Punkt. Abhak- und Navigationslisten (Heute, Plan, Termine, Regeln) bleiben Zeilen mit Trennlinie `--sep` (wie TravelBase To-Dos/Route).
+- Kopf-Symbole immer als 28-px-Kachel (`.grp-h .gi`, `.slot-ic`, `.card-h h3 > span` mit Symbol): Statusfarbe bzw. `--p1-soft`.
 - Aufbau: Zeile 1 Name (`--fs` 600, Ellipse, antippen = bearbeiten) + Kennzahl rechts (Zahl `--fs-m` fett, Einheit `--fs-s` grau, Statusfarbe); Zeile 2 Details `--fs-xs` grau; Fortschritt 4 px.
 - Aktionen immer am selben Ort: Fußzeile `.sk-f` (Trennlinie `--sep`) – links Info `--fs-xs`, rechts Symbol-Knöpfe `.ib` (30 px, grau, kein Hintergrund) und genau eine Text-Pille `.pbtn` (30 px, `--well`, Text `--p1`). Keine großen Vollbreite-Knöpfe je Zeile.
-- Hauptaktion einer Gruppe/Seite als gefüllte Pille `.pbtn.fill` oben im Kopf (nie unten, wo die Tab-Leiste verdeckt); „+ Neu“ als `.pbtn` neben der Überschrift.
+- Hauptaktion einer Gruppe/Seite als gefüllte Pille `.pbtn.fill` oben im Kopf (nie unten, wo die Tab-Leiste verdeckt); „+ Neu“ als `.pbtn` mit Plus-Symbol neben der Überschrift bzw. rechts im Kartenkopf (nie als blauer Textlink); Bearbeiten in Zeilen = `.ib` mit Stift, Zurücknehmen = `.ib` mit `IC.undo`.
 - Touch: Knöpfe optisch klein lassen, Tippfläche per `::after` auf ≥ 44 px erweitern (wie TravelBase); Hover nur bei feinem Zeiger.
 - Schmale Spalten per Container-Abfrage (`.c-stock { container-type: inline-size }`, ≤ 345 px): erst Doppeltes weglassen (Stift, Symbol in der Pille, Text der Kopf-Pille), nie Text in mehrere Zeilen quetschen; kurze Datumsformate (`12.12.`).
 
